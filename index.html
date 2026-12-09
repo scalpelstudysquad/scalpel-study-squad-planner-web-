@@ -3338,6 +3338,7 @@ function isAllowedDriveSite(){
     returnTo==='https://sss-20th-staging.pages.dev/';
 }
 async function initialiseGoogleDriveConnection(){
+  renderDriveConnection();
   setDriveStatus('Checking Google Drive connection…','syncing');
   const params=new URLSearchParams(location.search);
   const auth=params.get('drive_auth');
