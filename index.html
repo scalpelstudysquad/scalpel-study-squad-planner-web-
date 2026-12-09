@@ -2890,7 +2890,12 @@ function generateJsPDF(section,subject,subtitleExtra,mode,data,logo,dimMap,outpu
     white:[255,255,251],muted:[104,103,99],line:[35,37,42],
     answer:[35,75,57],wrong:[155,39,39],reason:[255,247,218]
   };
-  function fill(c){doc.setFillColor(c[0],c[1],c[2]);}
+  function fill(c){
+    // Use jsPDF's documented hex-colour path; retain the exact RGB appearance
+    // while avoiding its failing numeric-channel formatter in this export.
+    const hex='#'+c.slice(0,3).map(v=>Math.max(0,Math.min(255,Math.round(Number(v)))).toString(16).padStart(2,'0')).join('');
+    doc.setFillColor(hex);
+  }
   function stroke(c){doc.setDrawColor(c[0],c[1],c[2]);}
   function textColor(c){doc.setTextColor(c[0],c[1],c[2]);}
   function shadowBox(x,top,w,h,r=2){
