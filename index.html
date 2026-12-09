@@ -579,24 +579,42 @@ function createBackupPayload(){
     }
   };
 }
-function exportDataBackup(){
+async function exportDataBackup(){
+  const status=document.getElementById('backupImportStatus');
   try{
     const payload=createBackupPayload();
     const json=JSON.stringify(payload);
-    const blob=new Blob([json],{type:'application/json'});
-    const url=URL.createObjectURL(blob);
+    const blob=new Blob([json],{type:'application/json;charset=utf-8'});
     const stamp=new Date().toISOString().replace(/[:.]/g,'-');
-    const link=document.createElement('a');
-    link.href=url;link.download='SSS_20th_Notebook_Backup_'+stamp+'.json';
-    document.body.appendChild(link);link.click();link.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),1000);
+    const filename='SSS_20th_Notebook_Backup_'+stamp+'.json';
     const total=DB_KEYS.reduce((n,k)=>n+DB[k].length,0);
-    showToast('✅ Backup downloaded · '+total+' entries');
-    const status=document.getElementById('backupImportStatus');
-    if(status)status.textContent='Backup created successfully. '+total+' entries across all five sections.';
+    const file=new File([blob],filename,{type:'application/json'});
+    // Android browsers handle a shared File more consistently than a synthetic
+    // download link in some installed/PWA and embedded-browser contexts.
+    if(/android/i.test(navigator.userAgent)&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+      if(status)status.textContent='Backup prepared. Choose “Save to Drive”, “Files” or another destination in the Android share sheet.';
+      await navigator.share({files:[file],title:'20th Notebook backup',text:'Your 20th Notebook study-data backup.'});
+      if(status)status.textContent='Backup file shared. Confirm the destination app completed saving it.';
+      showToast('Backup file ready to save · '+total+' entries');
+      return;
+    }
+    const url=URL.createObjectURL(blob);
+    const link=document.createElement('a');
+    link.href=url;link.download=filename;link.rel='noopener';
+    link.style.position='fixed';link.style.left='-10000px';link.style.top='0';
+    document.body.appendChild(link);
+    link.click();
+    setTimeout(()=>{link.remove();URL.revokeObjectURL(url);},60000);
+    if(status)status.textContent='Backup file prepared. Check your browser downloads for '+filename+'. If no download appears, use the browser menu to allow downloads for this site.';
+    showToast('Backup file prepared · '+total+' entries');
   }catch(err){
+    if(err&&err.name==='AbortError'){
+      if(status)status.textContent='Backup sharing was cancelled. No data was changed.';
+      return;
+    }
     console.error('[Backup] Export failed:',err);
-    showToast('Could not create backup. Check available device storage.','error');
+    if(status)status.textContent='Backup could not be prepared: '+(err&&err.message?err.message:'Unknown error')+'. Your existing data has not been changed.';
+    showToast('Could not create backup. Your data is unchanged.','error');
   }
 }
 function validateBackupPayload(payload){
