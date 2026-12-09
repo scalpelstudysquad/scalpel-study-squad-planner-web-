@@ -1492,7 +1492,7 @@ textarea{line-height:1.5!important;}
 .backup-card-heading h2{margin:0;color:var(--text-primary);font-size:19px;}
 .backup-card-heading p{margin:4px 0 0;color:var(--text-muted);font-size:12px;line-height:1.5;}
 .backup-actions,.backup-restore-actions{display:flex;flex-wrap:wrap;gap:9px;align-items:center;}
-.backup-restore-actions[hidden]{display:none!important;}
+#driveConnectActions[hidden],#driveConnectedActions[hidden],.backup-restore-actions[hidden]{display:none!important;}
 #backupImportFile[hidden]{display:none!important;}
 .backup-file-label{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;}
 .backup-help{margin-top:12px;color:var(--text-muted);font-size:11px;line-height:1.6;}
@@ -3304,10 +3304,19 @@ async function ensureBrokerAccessToken(force=false){
   googleDriveBrokerConnected=true;renderDriveConnection();
   return googleDriveAccessToken;
 }
+function isOfficialDriveSite(){
+  return location.origin+location.pathname==='https://scalpelstudysquad.github.io/scalpel-study-squad-planner-web-/';
+}
 async function initialiseGoogleDriveConnection(){
   const params=new URLSearchParams(location.search);
   const auth=params.get('drive_auth');
   if(auth)history.replaceState({},document.title,location.pathname+location.hash);
+  if(!isOfficialDriveSite()){
+    googleDriveBrokerConnected=false;
+    renderDriveConnection();
+    setDriveStatus('Preview mode: Google Drive connects only from the official website. Your local data remains available here.','idle');
+    return;
+  }
   try{
     const token=await ensureBrokerAccessToken(true);
     if(token){
