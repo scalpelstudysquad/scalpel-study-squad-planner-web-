@@ -2098,7 +2098,7 @@ function closeModal(){document.getElementById('modalOverlay').classList.remove('
 function executeDelete(){
   if(!pendingDeleteTarget)return;
   if(pendingDeleteTarget==='all'){DB_KEYS.forEach(k=>{DB[k]=[];saveDB(k);renderList(k);});}
-  else{DB[pendingDeleteTarget]=[];saveDB(pendingDeleteTarget);renderList(pendingDeleteTarget);if(pendingDeleteTarget==='facts')}
+  else{DB[pendingDeleteTarget]=[];saveDB(pendingDeleteTarget);renderList(pendingDeleteTarget);}
   closeModal();showToast('🗑 Data deleted permanently.');
 }
 document.getElementById('modalOverlay').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal();});
