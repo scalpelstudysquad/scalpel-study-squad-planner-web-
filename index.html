@@ -2869,7 +2869,7 @@ function generateJsPDF(section,subject,subtitleExtra,mode,data,logo,dimMap,outpu
     return function(...args){
       try{return member.apply(target,args);}
       catch(error){
-        error.message='PDF operation '+String(property)+' failed: '+(error.message||String(error));
+        error.message='PDF operation '+String(property)+'('+args.map(v=>typeof v==='string'?JSON.stringify(v):String(v)).join(', ')+') failed: '+(error.message||String(error));
         throw error;
       }
     };
