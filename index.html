@@ -996,6 +996,55 @@ input::placeholder,textarea::placeholder{color:#99948a!important;}
   .tab-btn{font-size:11px;padding:13px 12px;}
 }
 
+
+/* PLAYZEBRA HEADER — compact brand, DOC identity and theme control */
+.header{display:flex;align-items:center;justify-content:space-between;gap:22px;min-height:112px;padding:12px 24px!important;background:#fffdf7!important;border-bottom:2px solid #20232d!important;box-shadow:4px 4px 0 rgba(32,35,45,.12)!important;}
+.header-brand{display:flex;align-items:center;gap:16px;min-width:0;}
+.header-brand .logo-img{width:76px;height:76px;flex:0 0 76px;margin:0!important;border:2px solid #20232d!important;border-radius:50%;box-shadow:3px 3px 0 rgba(32,35,45,.16)!important;}
+.header-brand-copy{min-width:0;display:flex;flex-direction:column;align-items:flex-start;}
+.brand-kicker{color:#b63832;font-family:'Barlow Condensed',sans-serif;font-size:clamp(15px,2vw,20px);font-weight:900;letter-spacing:3px;line-height:1;}
+.header-brand .site-title{color:#20232d!important;text-shadow:none!important;font-family:'Barlow Condensed',sans-serif;font-size:clamp(34px,5vw,52px);font-weight:900;letter-spacing:-.5px;line-height:.95;}
+.header-brand .site-subtitle{color:#5b5b59!important;font-family:'IBM Plex Mono',monospace;font-size:clamp(9px,1.2vw,12px);letter-spacing:.4px;font-weight:500;margin-top:7px;}
+.header-tools{display:flex;align-items:center;gap:18px;flex:0 0 auto;}
+.doc-profile{min-width:170px;max-width:270px;padding:4px 18px 4px 20px;border-left:2px dashed #20232d;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;}
+.doc-label{color:#77736b;font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;letter-spacing:1.5px;margin-bottom:5px;}
+.doc-name-row{display:flex;align-items:center;gap:8px;min-height:30px;width:100%;}
+.doc-name-input{width:clamp(115px,16vw,190px);min-width:0;padding:4px 0!important;border:0!important;border-bottom:1px solid #b9b4a8!important;background:transparent!important;font-family:'IBM Plex Mono',monospace!important;font-size:16px!important;font-weight:500;color:#20232d!important;}
+.doc-name-input:focus{border-bottom:2px solid #b63832!important;outline:none;}
+.doc-name-text{color:#20232d;font-family:'IBM Plex Mono',monospace;font-size:clamp(14px,1.7vw,19px);font-weight:500;overflow-wrap:anywhere;}
+.doc-save-btn{border:2px solid #20232d;background:#b63832;color:#fffdf7;padding:6px 10px;font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:800;letter-spacing:1px;cursor:pointer;box-shadow:2px 2px 0 #20232d;}
+.doc-save-btn:hover{background:#982d29;}
+.doc-edit-btn{align-self:flex-start;margin:5px 0 0;padding:1px 5px;border:1px solid #20232d;background:#f4e6a8;color:#20232d;border-radius:2px;font-size:13px;line-height:18px;cursor:pointer;box-shadow:1px 1px 0 #20232d;}
+.header-divider{height:62px;border-left:1px solid #c9c2b5;}
+.theme-emoji-btn{width:44px!important;height:44px!important;border:2px solid #20232d!important;border-radius:2px!important;background:#f4e6a8!important;color:#20232d!important;box-shadow:3px 3px 0 #20232d!important;font-size:25px!important;font-family:'IBM Plex Mono',monospace;transform:none!important;}
+.theme-emoji-btn:hover{background:#b63832!important;color:#fffdf7!important;}
+.advisory-bar{background:#f4e6a8!important;color:#20232d!important;border:2px solid #20232d!important;border-left:0!important;border-right:0!important;border-bottom:0!important;box-shadow:0 -3px 0 rgba(32,35,45,.08);font-family:'IBM Plex Mono',monospace!important;font-size:11px!important;padding:12px 18px!important;margin-top:18px;}
+.advisory-bar strong{color:#b63832!important;}
+#splashScreen{background:#f5f1e6!important;}
+#splashLogo{border-color:#20232d!important;box-shadow:0 0 0 8px rgba(182,56,50,.12),3px 5px 0 rgba(32,35,45,.2)!important;}
+#splashName{color:#20232d!important;text-shadow:none!important;font-family:'Barlow Condensed',sans-serif!important;}
+#splashSubtitle{color:#b63832!important;font-family:'IBM Plex Mono',monospace!important;}
+#pwaInstallBanner{background:#fffdf7!important;border-top:3px solid #20232d!important;box-shadow:0 -4px 0 rgba(32,35,45,.12)!important;}
+#pwaInstallBanner img{border-color:#20232d!important;}
+#pwaInstallBanner button#pwaInstallBtn{background:#b63832!important;color:#fffdf7!important;border-radius:2px!important;}
+#pwaInstallBanner button#pwaDismissBtn{color:#77736b!important;}
+#pwaInstallBanner div{color:#20232d!important;}
+@media(max-width:650px){
+.header{gap:10px;padding:10px 12px!important;min-height:92px;}
+.header-brand{gap:9px;}.header-brand .logo-img{width:54px;height:54px;flex-basis:54px;}
+.brand-kicker{font-size:12px;letter-spacing:1.8px;}.header-brand .site-title{font-size:clamp(26px,7vw,36px);}
+.header-brand .site-subtitle{font-size:8px;letter-spacing:0;margin-top:4px;}
+.header-tools{gap:8px;}.doc-profile{min-width:0;max-width:145px;padding:2px 8px 2px 10px;}
+.doc-label{font-size:10px;margin-bottom:3px;}.doc-name-input{width:95px;font-size:12px!important;}
+.doc-name-text{font-size:12px;}.doc-save-btn{font-size:11px;padding:5px 6px;}
+.header-divider{height:48px;}.theme-emoji-btn{width:36px!important;height:36px!important;font-size:20px!important;}
+}
+@media(max-width:390px){
+.header-brand .logo-img{width:44px;height:44px;flex-basis:44px;}.header-brand .site-title{font-size:24px;}
+.header-brand .site-subtitle{font-size:7px;}.doc-profile{padding-left:7px;padding-right:4px;}
+.doc-name-input{width:76px;}.header-tools{gap:5px;}
+}
+
 </style>
 </head>
 <body>
@@ -1015,31 +1064,28 @@ input::placeholder,textarea::placeholder{color:#99948a!important;}
 
 <!-- REAL HEADER — always present, revealed when splash background fades -->
 <header class="header" id="siteHeader">
-  <div class="header-left">
-    <button class="theme-emoji-btn" id="themeToggle" title="Toggle theme" aria-label="Toggle theme">🌙</button>
-  </div>
-  <div class="header-center">
-    <div class="logo-wrap">
-      <img class="logo-img" id="logoImg"
-        src="https://raw.githubusercontent.com/scalpelstudysquad/scalpel-study-squad-planner-web-/9fbc7289362294966c7ff37470a6830476f405fe/IMG_20260212_225010_213.jpg"
-        alt="Scalpel Study Squad Logo"
-        onerror="this.style.display='none'"/>
-      <div class="site-title">Scalpel Study Squad</div>
+  <div class="header-brand">
+    <img class="logo-img" id="logoImg" src="https://raw.githubusercontent.com/scalpelstudysquad/scalpel-study-squad-planner-web-/9fbc7289362294966c7ff37470a6830476f405fe/IMG_20260212_225010_213.jpg" alt="Scalpel Study Squad Logo" onerror="this.style.display='none'"/>
+    <div class="header-brand-copy">
+      <div class="brand-kicker">SCALPEL STUDY</div>
+      <div class="site-title">SQUAD</div>
       <div class="site-subtitle">20th Book — Revision Report</div>
     </div>
   </div>
-  <div class="header-right">
-    <div class="name-circle-wrap" id="nameCircleWrap">
-      <div class="name-circle" id="nameCircle" onclick="toggleNamePopover()" title="Profile">👤</div>
-      <div class="name-popover" id="namePopover"></div>
+  <div class="header-tools">
+    <div class="doc-profile" id="docProfile">
+      <div class="doc-label">DOC</div>
+      <div class="doc-name-row">
+        <input class="doc-name-input" id="docNameInput" type="text" maxlength="40" placeholder="Enter your name" autocomplete="name" aria-label="Your name" onkeydown="if(event.key==='Enter')saveDocName()"/>
+        <span class="doc-name-text" id="docNameText"></span>
+        <button class="doc-save-btn" id="docNameSave" type="button" onclick="saveDocName()">SAVE</button>
+      </div>
+      <button class="doc-edit-btn" id="docNameEdit" type="button" onclick="editDocName()" style="display:none" aria-label="Edit name" title="Edit name">✎</button>
     </div>
+    <div class="header-divider" aria-hidden="true"></div>
+    <button class="theme-emoji-btn" id="themeToggle" type="button" title="Switch theme" aria-label="Switch theme">☾</button>
   </div>
 </header>
-
-<div class="advisory-bar">
-  <span>⚠</span>
-  <span>Data is saved <strong>only on this device</strong> — use this website on one device only for best results.</span>
-</div>
 
 
 
@@ -1485,6 +1531,11 @@ input::placeholder,textarea::placeholder{color:#99948a!important;}
   <button id="pwaDismissBtn" style="background:none;border:none;color:rgba(144,202,249,0.55);font-size:22px;cursor:pointer;padding:4px;" title="Dismiss">✕</button>
 </div>
 
+<div class="advisory-bar">
+  <span>⚠</span>
+  <span>Data is saved <strong>only on this device</strong> — use this website on one device only for best results.</span>
+</div>
+
 <div class="modal-overlay" id="modalOverlay">
   <div class="modal">
     <h3>⚠ Confirm Permanent Deletion</h3>
@@ -1629,7 +1680,7 @@ const themeToggle = document.getElementById('themeToggle');
 const systemDark  = window.matchMedia('(prefers-color-scheme: dark)').matches;
 let currentTheme  = localStorage.getItem('sss_theme') || 'light';
 html.setAttribute('data-theme', currentTheme);
-themeToggle.textContent = currentTheme === 'dark' ? '🌙' : '☀️';
+themeToggle.textContent = currentTheme === 'dark' ? '☼' : '☾';
 themeToggle.addEventListener('click', () => {
   currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
   html.setAttribute('data-theme', currentTheme);
@@ -1648,57 +1699,35 @@ function saveDB(k){localStorage.setItem('sss_'+k,JSON.stringify(DB[k]));}
 loadDB();
 
 /* ============================================================
-   PROFILE NAME POPOVER
+   DOC NAME — local profile label and PDF identity
 ============================================================ */
-const nameCircle  = document.getElementById('nameCircle');
-const namePopover = document.getElementById('namePopover');
+const docNameInput=document.getElementById('docNameInput');
+const docNameText=document.getElementById('docNameText');
+const docNameSave=document.getElementById('docNameSave');
+const docNameEdit=document.getElementById('docNameEdit');
 function getStoredName(){return localStorage.getItem('sss_username')||'';}
-function renderCircle(){
-  const raw=getStoredName();
-  if(raw){nameCircle.textContent=raw.charAt(0).toUpperCase();nameCircle.classList.add('has-name');}
-  else{nameCircle.textContent='👤';nameCircle.classList.remove('has-name');}
+function renderDocName(){
+  const name=getStoredName(),hasName=!!name;
+  docNameInput.style.display=hasName?'none':'block';
+  docNameSave.style.display=hasName?'none':'inline-block';
+  docNameText.style.display=hasName?'inline':'none';
+  docNameText.textContent=name;
+  docNameEdit.style.display=hasName?'inline-block':'none';
+  if(!hasName)docNameInput.value='';
 }
-function buildPopoverView(){
-  const raw=getStoredName();
-  if(raw){
-    namePopover.innerHTML=`
-      <div class="name-popover-label">Your Profile</div>
-      <div class="name-popover-fullname">Dr. ${escHtmlName(raw)}</div>
-      <button class="name-popover-edit" onclick="buildPopoverEdit()">✏ Edit Name</button>`;
-  } else { buildPopoverEdit(); }
+function saveDocName(){
+  const value=docNameInput.value.trim();
+  if(!value){showToast('Please enter your name.','error');docNameInput.focus();return;}
+  localStorage.setItem('sss_username',value);
+  renderDocName();showToast('Name saved on this device.');
 }
-function buildPopoverEdit(){
-  namePopover.innerHTML=`
-    <div class="name-popover-label">Enter Your Name</div>
-    <div class="name-popover-row">
-      <span class="name-popover-prefix">Dr.</span>
-      <input class="name-popover-input" id="namePopInput" type="text" maxlength="30" placeholder="Your name…"
-        onkeydown="if(event.key==='Enter') savePopoverName()"/>
-    </div>
-    <button class="name-popover-save" onclick="savePopoverName()">✓ Save</button>`;
-  const inp=document.getElementById('namePopInput');
-  inp.value=getStoredName();
-  setTimeout(()=>inp.focus(),60);
+function editDocName(){
+  docNameInput.value=getStoredName();
+  docNameInput.style.display='block';docNameSave.style.display='inline-block';
+  docNameText.style.display='none';docNameEdit.style.display='none';
+  docNameInput.focus();docNameInput.select();
 }
-function savePopoverName(){
-  const inp=document.getElementById('namePopInput');
-  if(!inp)return;
-  const val=inp.value.trim();
-  if(!val){showToast('❌ Please enter your name.','error');return;}
-  localStorage.setItem('sss_username',val);
-  renderCircle();buildPopoverView();showToast('✅ Name saved!');
-}
-function toggleNamePopover(){
-  const isOpen=namePopover.classList.contains('open');
-  if(isOpen){namePopover.classList.remove('open');}
-  else{buildPopoverView();namePopover.classList.add('open');}
-}
-document.addEventListener('click',e=>{
-  if(!document.getElementById('nameCircleWrap').contains(e.target))
-    namePopover.classList.remove('open');
-});
-function escHtmlName(str){if(!str)return'';return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
-renderCircle();
+renderDocName();
 
 /* ============================================================
    POPULATE DROPDOWNS
