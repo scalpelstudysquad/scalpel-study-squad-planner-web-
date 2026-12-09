@@ -1167,6 +1167,29 @@ input::placeholder,textarea::placeholder{color:#99948a!important;}
 [data-theme="dark"] .badge-silly{background:#35302a!important;color:#e7dece!important;border-color:#625f61!important;}
 [data-theme="dark"] .reason-badge{background:#35302a!important;color:#d7c8b0!important;border-color:#625f61!important;}
 
+
+/* /* MOBILE BRAND: compact portrait, full single-line name elsewhere */ */
+.brand-full{display:block;white-space:nowrap;font-size:clamp(30px,3.4vw,46px)!important;letter-spacing:-.8px!important;}
+.brand-short{display:none;}
+.header-brand-copy{flex:0 1 auto;}
+@media(max-width:600px) and (orientation:portrait){
+  .brand-full{display:none!important;}
+  .brand-short{display:block!important;font-size:34px!important;line-height:1!important;letter-spacing:1px!important;}
+  .header-brand .site-subtitle{display:block!important;font-size:9px!important;line-height:1.3!important;white-space:normal!important;max-width:155px;margin-top:5px!important;}
+  .header-brand{gap:9px!important;}
+  .header-brand .logo-img{width:48px!important;height:48px!important;flex-basis:48px!important;}
+  .header-brand-copy{min-width:0!important;}
+}
+@media(max-width:600px) and (orientation:landscape){
+  .brand-full{display:block!important;font-size:clamp(25px,4vw,36px)!important;}
+  .brand-short{display:none!important;}
+  .header-brand .site-subtitle{font-size:9px!important;white-space:nowrap!important;}
+}
+@media(min-width:601px){
+  .brand-full{display:block!important;white-space:nowrap!important;}
+  .brand-short{display:none!important;}
+}
+
 </style>
 </head>
 <body>
@@ -1189,8 +1212,8 @@ input::placeholder,textarea::placeholder{color:#99948a!important;}
   <div class="header-brand">
     <img class="logo-img" id="logoImg" src="https://raw.githubusercontent.com/scalpelstudysquad/scalpel-study-squad-planner-web-/9fbc7289362294966c7ff37470a6830476f405fe/IMG_20260212_225010_213.jpg" alt="Scalpel Study Squad Logo" onerror="this.style.display='none'"/>
     <div class="header-brand-copy">
-      <div class="brand-kicker">SCALPEL STUDY</div>
-      <div class="site-title">SQUAD</div>
+      <div class="site-title brand-full">Scalpel Study Squad</div>
+      <div class="site-title brand-short">SSS</div>
       <div class="site-subtitle">20th Book — Revision Report</div>
     </div>
   </div>
