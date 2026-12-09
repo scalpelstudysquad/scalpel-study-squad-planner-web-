@@ -1523,9 +1523,9 @@ textarea{line-height:1.5!important;}
 
 
 /* Compact download mode tabs: keep all three options on one line. */
-.sub-tabs-nav{display:flex;flex-wrap:nowrap;gap:6px;margin-bottom:14px;width:100%;}
-.sub-tab-btn{flex:1 1 0;min-width:0;padding:7px 6px;font-size:10px;letter-spacing:.35px;white-space:nowrap;text-align:center;}
-@media(max-width:480px){.sub-tabs-nav{gap:4px;margin-bottom:12px;}.sub-tab-btn{padding:7px 3px;font-size:9px;letter-spacing:0;border-width:1px;}}
+.sub-tabs-nav{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:stretch;width:100%;gap:6px;margin-bottom:14px;}
+.sub-tabs-nav .sub-tab-btn{display:block;flex:1 1 0!important;width:0!important;min-width:0!important;max-width:none!important;box-sizing:border-box;padding:7px 4px!important;margin:0!important;font-size:10px!important;letter-spacing:.25px!important;white-space:nowrap!important;text-align:center;}
+@media(max-width:480px){.sub-tabs-nav{gap:4px;}.sub-tabs-nav .sub-tab-btn{padding:7px 2px!important;font-size:9px!important;letter-spacing:0!important;border-width:1px!important;}}
 </style>
 </head>
 <body>
@@ -1633,6 +1633,7 @@ textarea{line-height:1.5!important;}
         <div class="form-group"><label>Month</label><input type="month" id="notes-dl-month"/></div>
         <button class="btn btn-gold btn-sm" onclick="downloadPDF('notes','monthly')">⬇ Download PDF</button>
       </div>
+    </div>
     <div class="sub-tab-panel" id="notes-custom">
       <div class="download-controls">
         <div class="form-group"><label>Subject</label><select id="notes-dl-subject-custom"></select></div>
@@ -1640,7 +1641,6 @@ textarea{line-height:1.5!important;}
         <div class="form-group"><label>To Date</label><input type="date" id="notes-dl-to"/></div>
         <button class="btn btn-gold btn-sm" onclick="downloadPDF('notes','custom')">⬇ Download PDF</button>
       </div>
-    </div>
     </div>
   </div>
   <div class="entries-list" id="entries-notes">
@@ -1712,6 +1712,7 @@ textarea{line-height:1.5!important;}
         <div class="form-group"><label>Month</label><input type="month" id="facts-dl-month"/></div>
         <button class="btn btn-gold btn-sm" onclick="downloadPDF('facts','monthly')">⬇ Download PDF</button>
       </div>
+    </div>
     <div class="sub-tab-panel" id="facts-custom">
       <div class="download-controls">
         <div class="form-group"><label>Subject</label><select id="facts-dl-subject-custom"></select></div>
@@ -1719,7 +1720,6 @@ textarea{line-height:1.5!important;}
         <div class="form-group"><label>To Date</label><input type="date" id="facts-dl-to"/></div>
         <button class="btn btn-gold btn-sm" onclick="downloadPDF('facts','custom')">⬇ Download PDF</button>
       </div>
-    </div>
     </div>
   </div>
   <div class="entries-list" id="entries-facts">
@@ -1806,6 +1806,7 @@ textarea{line-height:1.5!important;}
         <div class="form-group"><label>Month</label><input type="month" id="pyq-dl-month"/></div>
         <button class="btn btn-gold btn-sm" onclick="downloadPDF('pyq','monthly')">⬇ Download PDF</button>
       </div>
+    </div>
     <div class="sub-tab-panel" id="pyq-custom">
       <div class="download-controls">
         <div class="form-group"><label>Subject</label><select id="pyq-dl-subject-custom"></select></div>
@@ -1813,7 +1814,6 @@ textarea{line-height:1.5!important;}
         <div class="form-group"><label>To Date</label><input type="date" id="pyq-dl-to"/></div>
         <button class="btn btn-gold btn-sm" onclick="downloadPDF('pyq','custom')">⬇ Download PDF</button>
       </div>
-    </div>
     </div>
   </div>
   <div class="entries-list">
@@ -1888,6 +1888,7 @@ textarea{line-height:1.5!important;}
         <div class="form-group"><label>Month</label><input type="month" id="swt-dl-month"/></div>
         <button class="btn btn-gold btn-sm" onclick="downloadPDF('swt','monthly')">⬇ Download PDF</button>
       </div>
+    </div>
     <div class="sub-tab-panel" id="swt-custom">
       <div class="download-controls">
         <div class="form-group"><label>Subject</label><select id="swt-dl-subject-custom"></select></div>
@@ -1895,7 +1896,6 @@ textarea{line-height:1.5!important;}
         <div class="form-group"><label>To Date</label><input type="date" id="swt-dl-to"/></div>
         <button class="btn btn-gold btn-sm" onclick="downloadPDF('swt','custom')">⬇ Download PDF</button>
       </div>
-    </div>
     </div>
   </div>
   <div class="entries-list">
@@ -1977,6 +1977,7 @@ textarea{line-height:1.5!important;}
         <div class="form-group"><label>Month</label><input type="month" id="gt-dl-month"/></div>
         <button class="btn btn-gold btn-sm" onclick="downloadPDF('gt','monthly')">⬇ Download PDF</button>
       </div>
+    </div>
     <div class="sub-tab-panel" id="gt-custom">
       <div class="download-controls">
         <div class="form-group"><label>Subject</label><select id="gt-dl-subject-custom"></select></div>
@@ -1984,7 +1985,6 @@ textarea{line-height:1.5!important;}
         <div class="form-group"><label>To Date</label><input type="date" id="gt-dl-to"/></div>
         <button class="btn btn-gold btn-sm" onclick="downloadPDF('gt','custom')">⬇ Download PDF</button>
       </div>
-    </div>
     </div>
   </div>
   <div class="entries-list">
