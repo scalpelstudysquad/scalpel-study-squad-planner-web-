@@ -1205,6 +1205,41 @@ input::placeholder,textarea::placeholder{color:#99948a!important;}
 [data-theme="dark"] #mobileGreeting{color:#eee8dc!important;}
 [data-theme="dark"] .doc-name-text{color:#eee8dc!important;}
 
+
+/* /* WIDE LAYOUT ONLY — restore original portrait styling */ */
+@media screen and (min-width:601px){
+  #siteHeader .header-brand .brand-full{
+    color:#b63832!important;
+  }
+  #siteHeader .doc-profile{
+    flex:1 1 520px!important;
+    min-width:300px!important;
+    max-width:620px!important;
+    width:auto!important;
+  }
+  #siteHeader .doc-name-row{
+    width:100%!important;
+    min-width:0!important;
+  }
+  #siteHeader .doc-name-text{
+    display:inline-block!important;
+    white-space:nowrap!important;
+    overflow:visible!important;
+    overflow-wrap:normal!important;
+    word-break:normal!important;
+    max-width:none!important;
+    width:auto!important;
+    font-size:clamp(13px,1.25vw,18px)!important;
+    letter-spacing:-.35px!important;
+  }
+  #siteHeader #docLabel[style*="display: none"]{
+    display:none!important;
+  }
+  #mobileGreeting{
+    display:none!important;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -1892,7 +1927,8 @@ function renderDocName(){
   if(mobileDocNameInput)mobileDocNameInput.value=name;
   if(mobileGreeting){
     mobileGreeting.textContent=hasName?'Hello, Dr. '+name:'';
-    mobileGreeting.style.display=hasName?'block':'none';
+    const portrait=window.matchMedia('(max-width: 600px) and (orientation: portrait)').matches;
+    mobileGreeting.style.display=(hasName&&portrait)?'block':'none';
   }
 }
 function saveDocName(){
