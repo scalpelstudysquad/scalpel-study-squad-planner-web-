@@ -1509,6 +1509,18 @@ textarea{line-height:1.5!important;}
  .sub-tab-btn{font-size:11px!important;letter-spacing:.6px!important;padding:10px 7px!important;}
 }
 
+
+.contact-admin-card{max-width:620px;margin:0 auto;text-align:center;padding:28px 22px!important;}
+.contact-telegram-icon{width:76px;height:76px;margin:0 auto 14px;}
+.contact-telegram-icon svg{display:block;width:100%;height:100%;}
+.contact-admin-card h2{font-family:'Barlow Condensed',sans-serif;font-size:25px;color:var(--text-primary);text-transform:uppercase;letter-spacing:.7px;margin:0 0 8px;}
+.contact-admin-card>p{font-size:13px;line-height:1.55;color:var(--text-secondary);margin:0 auto 18px;max-width:440px;}
+.contact-telegram-button{display:inline-flex!important;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:12px 22px!important;text-decoration:none!important;background:#229ED9!important;border-color:#229ED9!important;white-space:normal!important;}
+.contact-guidelines{margin-top:24px;padding:16px 18px;background:var(--bg-primary);border:1px solid var(--border-light);border-left:4px solid #B63832;border-radius:4px;text-align:left;}
+.contact-guidelines p{font-family:'IBM Plex Mono',monospace;font-size:12px;line-height:1.65;color:var(--text-primary);margin:0;}
+.contact-guidelines p+p{margin-top:12px;}
+@media(max-width:480px){.contact-admin-card{padding:22px 15px!important;}.contact-guidelines{padding:13px;}.contact-guidelines p{font-size:11px;}}
+
 </style>
 </head>
 <body>
@@ -1941,6 +1953,7 @@ textarea{line-height:1.5!important;}
   <button class="drawer-link" onclick="openUtilityPage('saved')"><span>📚</span> Saved Notes <span class="drawer-arrow">›</span></button>
   <button class="drawer-link" onclick="openUtilityPage('data')"><span>🗄️</span> Data <span class="drawer-arrow">›</span></button>
   <button class="drawer-link" onclick="openUtilityPage('install')"><span>📲</span> Install app <span class="drawer-arrow">›</span></button>
+  <button class="drawer-link" onclick="openUtilityPage('contact')"><span>✉️</span> Contact Admin <span class="drawer-arrow">›</span></button>
   <div class="drawer-footnote">DATA IS SAVED ONLY ON THIS DEVICE</div>
 </aside>
 
@@ -2000,6 +2013,24 @@ textarea{line-height:1.5!important;}
     </div>
   </details>
 </div>
+</section>
+
+<section class="utility-page" id="utility-contact" hidden>
+  <div class="utility-page-heading"><button class="back-button" onclick="goHomeNotes()">←</button><div><h1>Contact Admin</h1><p>Suggestions and feedback for Scalpel Study Squad.</p></div></div>
+  <div class="utility-card contact-admin-card">
+    <div class="contact-telegram-icon" aria-hidden="true">
+      <svg viewBox="0 0 48 48" role="img" aria-label="Telegram"><circle cx="24" cy="24" r="23" fill="#229ED9"/><path d="M36.9 13.3 31.8 37c-.4 1.7-1.4 2.1-2.8 1.3l-7.8-5.8-3.8 3.7c-.4.4-.8.8-1.6.8l.6-8 14.5-13.1c.6-.6-.1-.9-.9-.4L12.1 26.8l-7.7-2.4c-1.7-.5-1.7-1.7.4-2.5l30.1-11.6c1.4-.5 2.6.3 2 3Z" fill="#fff"/></svg>
+    </div>
+    <h2>Contact us on Telegram</h2>
+    <p>Use the Telegram bot to share suggestions that could improve the app.</p>
+    <a class="btn btn-gold contact-telegram-button" href="https://t.me/scalpelstudysquad_bot" target="_blank" rel="noopener noreferrer">
+      <span aria-hidden="true">➤</span> Open Telegram Bot
+    </a>
+    <div class="contact-guidelines">
+      <p>• Please only put your suggestions to improve the app. Don't ask for contents.</p>
+      <p>• If you want to appreciate my small work, send in an Amazon Gift Card or Phone Pe Gift Card. Do not ask for UPI details.</p>
+    </div>
+  </div>
 </section>
 
 <section class="utility-page" id="utility-install" hidden>
