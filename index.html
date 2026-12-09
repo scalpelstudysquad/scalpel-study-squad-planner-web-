@@ -1190,6 +1190,45 @@ input::placeholder,textarea::placeholder{color:#99948a!important;}
   .brand-short{display:none!important;}
 }
 
+
+/* /* PORTRAIT MOBILE: revision title + doctor greeting layout */ */
+.brand-portrait-title{display:none;}
+.mobile-doctor-btn{display:none;border:2px solid #20232d;background:#f4e6a8;color:#20232d;border-radius:2px;box-shadow:3px 3px 0 #20232d;padding:5px 7px;font-size:19px;line-height:1;cursor:pointer;}
+.mobile-greeting{display:none;font-family:'Barlow Condensed',sans-serif;font-size:21px;font-weight:800;letter-spacing:.2px;color:#b63832;background:#fffdf7;padding:10px 16px;border-bottom:2px solid #20232d;}
+.mobile-name-editor{background:#fffdf7;border-bottom:2px solid #20232d;padding:12px 16px;}
+.mobile-name-editor label{display:block;color:#20232d;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:700;margin-bottom:6px;}
+.mobile-name-editor-row{display:flex;gap:8px;}
+.mobile-name-editor-row input{flex:1;min-width:0;background:#fff!important;color:#20232d!important;border:1.5px solid #777!important;padding:9px!important;}
+.mobile-name-editor-row button{background:#b63832;color:white;border:2px solid #20232d;padding:8px 12px;font-weight:800;box-shadow:2px 2px 0 #20232d;}
+@media(max-width:600px) and (orientation:portrait){
+  .header{justify-content:space-between!important;min-height:82px!important;padding:10px 14px!important;}
+  .header-brand{flex:1 1 auto!important;min-width:0!important;}
+  .header-brand .logo-img,.header-brand .brand-full,.header-brand .brand-short,.header-brand .site-subtitle{display:none!important;}
+  .header-brand-copy{width:100%;min-width:0!important;}
+  .header-brand .brand-portrait-title{display:block!important;color:#b63832!important;font-family:'Barlow Condensed',sans-serif!important;font-size:clamp(23px,6.2vw,31px)!important;font-weight:900!important;letter-spacing:.2px!important;line-height:1.05!important;white-space:nowrap!important;margin:0!important;}
+  .header-tools{gap:9px!important;}
+  .doc-profile,.header-divider{display:none!important;}
+  .mobile-doctor-btn{display:inline-flex!important;align-items:center;justify-content:center;width:38px;height:38px;}
+  .theme-emoji-btn{width:38px!important;height:38px!important;}
+  .mobile-greeting{display:block;}
+  .mobile-greeting:empty{display:none!important;}
+  .mobile-name-editor{display:none;}
+}
+@media(max-width:600px) and (orientation:landscape){
+  .mobile-doctor-btn,.mobile-greeting,.mobile-name-editor{display:none!important;}
+  .doc-profile{display:flex!important;}
+  .header-divider{display:block!important;}
+  .doc-label{font-size:11px;}
+}
+@media(min-width:601px){
+  .mobile-doctor-btn,.mobile-greeting,.mobile-name-editor{display:none!important;}
+}
+[data-theme="dark"] .mobile-greeting,[data-theme="dark"] .mobile-name-editor{background:#202329!important;color:#e17b72!important;border-color:#625f61!important;}
+[data-theme="dark"] .mobile-name-editor label{color:#c9c1b5!important;}
+[data-theme="dark"] .mobile-name-editor-row input{background:#1d2026!important;color:#eee8dc!important;border-color:#625f61!important;}
+[data-theme="dark"] .mobile-name-editor-row button{background:#a9433e!important;border-color:#17191d!important;}
+[data-theme="dark"] .mobile-doctor-btn{background:#35302a!important;color:#eee8dc!important;border-color:#8b8580!important;box-shadow:3px 3px 0 #090a0c!important;}
+
 </style>
 </head>
 <body>
@@ -1215,11 +1254,12 @@ input::placeholder,textarea::placeholder{color:#99948a!important;}
       <div class="site-title brand-full">Scalpel Study Squad</div>
       <div class="site-title brand-short">SSS</div>
       <div class="site-subtitle">20th Book — Revision Report</div>
+      <div class="site-subtitle brand-portrait-title">20th Book — Revision Report</div>
     </div>
   </div>
   <div class="header-tools">
     <div class="doc-profile" id="docProfile">
-      <div class="doc-label">DOC</div>
+      <div class="doc-label">DR.</div>
       <div class="doc-name-row">
         <input class="doc-name-input" id="docNameInput" type="text" maxlength="40" placeholder="Enter your name" autocomplete="name" aria-label="Your name" onkeydown="if(event.key==='Enter')saveDocName()"/>
         <span class="doc-name-text" id="docNameText"></span>
@@ -1228,6 +1268,7 @@ input::placeholder,textarea::placeholder{color:#99948a!important;}
       <button class="doc-edit-btn" id="docNameEdit" type="button" onclick="editDocName()" style="display:none" aria-label="Edit name" title="Edit name">✎</button>
     </div>
     <div class="header-divider" aria-hidden="true"></div>
+    <button class="mobile-doctor-btn" id="mobileDoctorBtn" type="button" onclick="toggleMobileNameEditor()" title="Change doctor name" aria-label="Change doctor name">🧑‍⚕️</button>
     <button class="theme-emoji-btn" id="themeToggle" type="button" title="Switch theme" aria-label="Switch theme">☾</button>
   </div>
 </header>
@@ -1241,6 +1282,14 @@ input::placeholder,textarea::placeholder{color:#99948a!important;}
     <button class="tab-btn" data-tab="pyq">🎯 Difficult PYQ</button>
     <button class="tab-btn" data-tab="swt">🔁 SWT Checkpoint</button>
     <button class="tab-btn" data-tab="gt">⚡ GT Mistakes</button>
+  </div>
+</div>
+<div class="mobile-greeting" id="mobileGreeting" aria-live="polite"></div>
+<div class="mobile-name-editor" id="mobileNameEditor" style="display:none">
+  <label for="mobileDocNameInput">Your name</label>
+  <div class="mobile-name-editor-row">
+    <input id="mobileDocNameInput" type="text" maxlength="40" placeholder="Enter your name" autocomplete="name" onkeydown="if(event.key==='Enter')saveDocName()"/>
+    <button type="button" onclick="saveDocName()">SAVE</button>
   </div>
 </div>
 
@@ -1844,33 +1893,51 @@ function saveDB(k){localStorage.setItem('sss_'+k,JSON.stringify(DB[k]));}
 loadDB();
 
 /* ============================================================
-   DOC NAME — local profile label and PDF identity
+   DOCTOR NAME — local profile label and PDF identity
 ============================================================ */
 const docNameInput=document.getElementById('docNameInput');
 const docNameText=document.getElementById('docNameText');
 const docNameSave=document.getElementById('docNameSave');
 const docNameEdit=document.getElementById('docNameEdit');
+const mobileDocNameInput=document.getElementById('mobileDocNameInput');
+const mobileNameEditor=document.getElementById('mobileNameEditor');
+const mobileGreeting=document.getElementById('mobileGreeting');
 function getStoredName(){return localStorage.getItem('sss_username')||'';}
 function renderDocName(){
   const name=getStoredName(),hasName=!!name;
   docNameInput.style.display=hasName?'none':'block';
   docNameSave.style.display=hasName?'none':'inline-block';
   docNameText.style.display=hasName?'inline':'none';
-  docNameText.textContent=name;
+  docNameText.textContent=hasName?'Hello, Dr. '+name:'';
   docNameEdit.style.display=hasName?'inline-block':'none';
   if(!hasName)docNameInput.value='';
+  if(mobileDocNameInput)mobileDocNameInput.value=name;
+  if(mobileGreeting){
+    mobileGreeting.textContent=hasName?'Hello, Dr. '+name:'';
+    mobileGreeting.style.display=hasName?'block':'none';
+  }
 }
 function saveDocName(){
-  const value=docNameInput.value.trim();
-  if(!value){showToast('Please enter your name.','error');docNameInput.focus();return;}
+  const mobileOpen=mobileNameEditor&&mobileNameEditor.style.display!=='none';
+  const source=mobileOpen?mobileDocNameInput:docNameInput;
+  const value=(source?.value||'').trim();
+  if(!value){showToast('Please enter your name.','error');source?.focus();return;}
   localStorage.setItem('sss_username',value);
-  renderDocName();showToast('Name saved on this device.');
+  renderDocName();
+  if(mobileNameEditor)mobileNameEditor.style.display='none';
+  showToast('Name saved on this device.');
 }
 function editDocName(){
   docNameInput.value=getStoredName();
   docNameInput.style.display='block';docNameSave.style.display='inline-block';
   docNameText.style.display='none';docNameEdit.style.display='none';
   docNameInput.focus();docNameInput.select();
+}
+function toggleMobileNameEditor(){
+  if(!mobileNameEditor)return;
+  const open=mobileNameEditor.style.display!=='none';
+  mobileNameEditor.style.display=open?'none':'block';
+  if(!open){mobileDocNameInput.value=getStoredName();mobileDocNameInput.focus();}
 }
 renderDocName();
 
