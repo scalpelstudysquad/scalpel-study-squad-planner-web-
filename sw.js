@@ -9,7 +9,7 @@
    ✅ localStorage/IndexedDB never touched
 ============================================================ */
 
-const CACHE_VERSION  = 'sss-v9';;;;
+const CACHE_VERSION  = 'sss-v10';
 const STATIC_CACHE   = CACHE_VERSION + '-static';
 const DYNAMIC_CACHE  = CACHE_VERSION + '-dynamic';
 
@@ -66,10 +66,10 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
 
+  const url = new URL(event.request.url);
+
   /* Never intercept .well-known — needed for assetlinks.json */
   if (url.pathname.includes('/.well-known/')) return;
-
-  const url = new URL(event.request.url);
 
   /* ── 1. NAVIGATION requests → Cache-first, then network ──
      This is the critical fix. Standalone PWA launch hits this path.
