@@ -2489,7 +2489,7 @@ function initDropdowns(){
   ['notes-dl-subject-daily','notes-dl-subject-monthly','facts-dl-subject-daily','facts-dl-subject-monthly',
    'pyq-dl-subject-daily','pyq-dl-subject-monthly','swt-dl-subject-daily','swt-dl-subject-monthly',
    'gt-dl-subject-daily','gt-dl-subject-monthly'].forEach(id=>populateSelect(document.getElementById(id),SUBJECTS,true));
-  const today=new Date().toISOString().split('T')[0];
+  const today=getLocalDateKey(new Date());
   const thisMonth=today.substring(0,7);
   document.querySelectorAll('input[type="date"]').forEach(el=>{if(!el.value)el.value=today;});
   document.querySelectorAll('input[type="month"]').forEach(el=>{if(!el.value)el.value=thisMonth;});
@@ -2563,7 +2563,10 @@ function renderSavedHistory(){
   const rangeLabel=mode==='daily'?date:mode==='monthly'?month:(from&&to?from+' – '+to:'Select a date range');
   if(heading)heading.textContent=(SECTION_LABELS[section]||section)+' · '+(rangeLabel||'Select a date');
   if(!ready){list.innerHTML='<div class="no-entries">'+(mode==='daily'?'Select a date to view entries.':mode==='monthly'?'Select a month and year to view entries.':'Select both dates to view entries.')+'</div>';return;}
-  const entries=(DB[section]||[]).filter(e=>mode==='daily'?e.date===date:mode==='monthly'?e.month===month:(e.date>=from&&e.date<=to)).sort((x,y)=>(x.date||'').localeCompare(y.date||'')||String(x.timestamp||'').localeCompare(String(y.timestamp||'')));
+  const entries=(DB[section]||[]).filter(e=>{
+    const entryDate=getEntryDateKey(e);
+    return mode==='daily'?entryDate===date:mode==='monthly'?entryDate.substring(0,7)===month:(entryDate>=from&&entryDate<=to);
+  }).sort((x,y)=>getEntryDateKey(x).localeCompare(getEntryDateKey(y))||String(x.timestamp||'').localeCompare(String(y.timestamp||'')));
   if(!entries.length){list.innerHTML='<div class="no-entries">No entries found for the selected '+(mode==='daily'?'date.':mode==='monthly'?'month.':'date range.')+'</div>';return;}
   list.innerHTML=entries.map(e=>{
     const title=section==='notes'?(e.topic||'Note'):(e.question||e.topic||SECTION_LABELS[section]);
@@ -2661,9 +2664,23 @@ function handleImageUpload(input,previewId,dataId,statusId){
 /* ============================================================
    SAVE ENTRY
 ============================================================ */
+function getLocalDateKey(date=new Date()){
+  const year=date.getFullYear();
+  const month=String(date.getMonth()+1).padStart(2,'0');
+  const day=String(date.getDate()).padStart(2,'0');
+  return year+'-'+month+'-'+day;
+}
+function getEntryDateKey(entry){
+  if(entry?.timestamp){
+    const parsed=new Date(entry.timestamp);
+    if(!Number.isNaN(parsed.getTime()))return getLocalDateKey(parsed);
+  }
+  return String(entry?.date||'');
+}
 function getTimestamp(){
   const now=new Date();
-  return{timestamp:now.toISOString(),date:now.toISOString().split('T')[0],month:now.toISOString().substring(0,7),
+  const date=getLocalDateKey(now);
+  return{timestamp:now.toISOString(),date,month:date.substring(0,7),
     displayDate:now.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}),
     displayTime:now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})};
 }
@@ -2821,7 +2838,8 @@ async function downloadPDF(section,mode,outputMode='download'){
   }
   let data=(DB[section]||[]).filter(e=>{
     const subMatch=subject==='all'||e.subject===subject;
-    const dateMatch=mode==='daily'?e.date===filterDate:mode==='monthly'?e.month===filterMonth:(e.date>=fromDate&&e.date<=toDate);
+    const entryDate=getEntryDateKey(e);
+    const dateMatch=mode==='daily'?entryDate===filterDate:mode==='monthly'?entryDate.substring(0,7)===filterMonth:(entryDate>=fromDate&&entryDate<=toDate);
     return subMatch&&dateMatch;
   });
   if(mode==='custom')data.sort((x,y)=>(x.date||'').localeCompare(y.date||'')||String(x.timestamp||'').localeCompare(String(y.timestamp||'')));
@@ -3366,12 +3384,30 @@ function openSavedEntry(section,id){
 function closeSavedEntry(){document.getElementById('entryReaderOverlay').classList.remove('open');}
 function downloadSavedHistoryPDF(){
   const section=document.getElementById('savedSectionSelect').value;
-  const date=document.getElementById('savedDateSelect').value;
-  if(!date){showToast('Please select a date.','error');return;}
-  const dateInput=document.getElementById(section+'-dl-date');
-  const subjectSelect=document.getElementById(section+'-dl-subject-daily');
-  if(!dateInput||!subjectSelect){showToast('PDF controls unavailable for this section.','error');return;}
-  dateInput.value=date;subjectSelect.value='all';downloadPDF(section,'daily');
+  const mode=document.getElementById('savedDateMode')?.value||'daily';
+  const suffix=mode==='daily'?'daily':mode==='monthly'?'monthly':'custom';
+  const subjectSelect=document.getElementById(section+'-dl-subject-'+suffix);
+  if(!subjectSelect){showToast('PDF controls unavailable for this section.','error');return;}
+  subjectSelect.value='all';
+  if(mode==='daily'){
+    const date=document.getElementById('savedDateSelect').value;
+    if(!date){showToast('Please select a date.','error');return;}
+    document.getElementById(section+'-dl-date').value=date;
+    downloadPDF(section,'daily');
+  }else if(mode==='monthly'){
+    const month=document.getElementById('savedMonthSelect').value;
+    if(!month){showToast('Please select a month and year.','error');return;}
+    document.getElementById(section+'-dl-month').value=month;
+    downloadPDF(section,'monthly');
+  }else{
+    const from=document.getElementById('savedFromDate').value;
+    const to=document.getElementById('savedToDate').value;
+    if(!from||!to){showToast('Please select both dates.','error');return;}
+    if(from>to){showToast('From Date must be on or before To Date.','error');return;}
+    document.getElementById(section+'-dl-from').value=from;
+    document.getElementById(section+'-dl-to').value=to;
+    downloadPDF(section,'custom');
+  }
 }
 
 
