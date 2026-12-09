@@ -18,7 +18,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
 <style>
 /* ============================================================
@@ -2853,7 +2852,7 @@ async function downloadPDF(section,mode,outputMode='download'){
       catch(imageError){dimMap[e.id]={w:4,h:3};}
     }));
     // The approved vector header does not depend on a remote logo image.
-    await generateHtmlPDF(section,subject,subtitleExtra,mode,data,dimMap,outputMode);
+    generateJsPDF(section,subject,subtitleExtra,mode,data,null,dimMap,outputMode);
   }catch(error){
     console.error('PDF generation failed:',error,error?.stack);
     showToast('PDF generation failed: '+(error?.message||String(error)),'error');
@@ -3172,103 +3171,6 @@ function generateJsPDF(section,subject,subtitleExtra,mode,data,logo,dimMap,outpu
   }
 }
 
-
-/* HTML-based PDF renderer — approved 20th Notebook editorial layout.
-   Data selection and Drive upload pipeline remain unchanged. */
-async function generateHtmlPDF(section,subject,subtitleExtra,mode,data,dimMap,outputMode='download'){
-  if(!window.html2canvas)throw new Error('PDF renderer is still loading. Please reload and try again.');
-  const {jsPDF}=window.jspdf;
-  if(!jsPDF)throw new Error('PDF library is unavailable.');
-  const escHtml=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const dateLabel=String(subtitleExtra||'').toUpperCase();
-  const sectionLabel=String(SECTION_LABELS[section]||section||'').toUpperCase();
-  const subjectLabel=subject==='all'?'ALL SUBJECTS':String(subject||'').toUpperCase();
-  const css=`
-    @page{size:A4;margin:0}*{box-sizing:border-box}
-    body{margin:0;background:#fffaf0;color:#202027;font-family:Arial,sans-serif}
-    .sheet{width:794px;min-height:1123px;padding:48px 49px 42px;background-color:#fffaf0;
-      background-image:linear-gradient(rgba(173,157,126,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(173,157,126,.055) 1px,transparent 1px);background-size:23px 23px;position:relative}
-    .header{height:100px;border:3px solid #202027;border-radius:12px;background:#fffdf6;box-shadow:5px 5px 0 #202027;display:grid;grid-template-columns:38% 37% 25%;align-items:center;padding:8px 15px}
-    .brand{font-weight:900;color:#ad2d32;font-size:27px;line-height:1.05}.brand small{display:block;color:#202027;font-size:19px}
-    .report{text-align:center;border-left:1px dashed #202027;border-right:1px dashed #202027;font-weight:900;font-size:18px;line-height:1.7}
-    .date{text-align:right;font-size:14px;font-weight:900;line-height:1.7}
-    .band{margin-top:22px;padding:14px 17px;background:#fff0ae;border:3px solid #202027;border-radius:10px;box-shadow:5px 5px 0 #202027;display:flex;justify-content:space-between;gap:12px;font-size:15px;font-weight:800}
-    .band span{background:#202027;color:white;padding:6px 10px;border-radius:5px;margin-right:8px;font-size:11px}
-    .frame{margin-top:22px;border:3px solid #202027;border-radius:10px;padding:22px;background:#fffdf6;min-height:820px}
-    .entry{border:2px solid #202027;border-radius:8px;box-shadow:4px 4px 0 #202027;display:flex;align-items:center;min-height:48px;margin-bottom:20px;overflow:hidden}
-    .entry strong{background:#ad2d32;color:#fff;padding:13px 16px;font-size:15px;white-space:nowrap}
-    .entry span{padding:10px 14px;font-size:13px;font-weight:700}
-    h1{font-size:31px;line-height:1.15;color:#ad2d32;margin:12px 0 22px;font-weight:900}
-    h1 span{background:linear-gradient(transparent 45%,#f5c5c7 45%,#f5c5c7 94%,transparent 94%);padding:0 5px}
-    .body{font-size:18px;line-height:1.58;white-space:pre-wrap;overflow-wrap:anywhere}
-    .image{display:block;max-width:100%;max-height:560px;object-fit:contain;margin:12px auto 20px;border:2px solid #202027;border-radius:7px;padding:5px;background:white}
-    .qa{font-size:16px;line-height:1.5;margin:12px 0}.qa b{color:#ad2d32}
-    .answer{color:#234b39}.wrong{color:#9b2727}
-    .reason{margin-top:14px;padding:14px;background:#fff0ae;border:2px solid #202027;border-radius:8px}
-    .footer{margin-top:18px;border:2px solid #202027;border-radius:8px;background:#fffdf6;padding:12px;display:flex;justify-content:space-between;font-size:11px;font-weight:900}
-    table{width:100%;border-collapse:collapse;margin:18px 0;font-size:15px}th{background:#f4e7a9}th,td{border:1.5px solid #202027;padding:9px;text-align:left;vertical-align:top}
-  `;
-  const host=document.createElement('iframe');
-  host.setAttribute('aria-hidden','true');
-  host.style.cssText='position:fixed;left:-12000px;top:0;width:794px;height:1123px;border:0;opacity:0;pointer-events:none';
-  document.body.appendChild(host);
-  try{
-    const frameDoc=host.contentDocument;
-    frameDoc.open();
-    frameDoc.write('<!doctype html><html><head><meta charset="utf-8"><style>'+css+'</style></head><body></body></html>');
-    frameDoc.close();
-    const doc=new jsPDF({unit:'mm',format:'a4',orientation:'portrait',compress:true});
-    const pageW=doc.internal.pageSize.getWidth(),pageH=doc.internal.pageSize.getHeight();
-    const safePart=v=>String(v||'').normalize('NFKC').replace(/[^a-zA-Z0-9._ -]/g,'').trim().replace(/[\\s-]+/g,'_').replace(/_+/g,'_');
-    for(let index=0;index<data.length;index++){
-      const e=data[index];
-      const topic=escHtml(e.topic||'');
-      const meta=[e.subject||subjectLabel,e.topic||'',e.displayDate||subtitleExtra].filter(Boolean).map(escHtml).join('  |  ');
-      let content='<div class="entry"><strong>ENTRY '+String(index+1).padStart(2,'0')+'</strong><span>'+meta+'</span></div>';
-      if(topic)content+='<h1><span>'+topic+'</span></h1>';
-      if(section==='notes'){
-        if(e.image)content+='<img class="image" src="'+e.image+'">';
-        content+='<div class="body">'+escHtml(e.text||'')+'</div>';
-      }else{
-        if(e.image)content+='<img class="image" src="'+e.image+'">';
-        if(e.question)content+='<div class="qa"><b>Q:</b> '+escHtml(e.question)+'</div>';
-        if(e.correct||e.answer)content+='<div class="qa answer"><b>ANS:</b> '+escHtml(e.correct||e.answer)+'</div>';
-        if(e.wrong)content+='<div class="qa wrong"><b>WRONG:</b> '+escHtml(e.wrong)+'</div>';
-        if(e.reason)content+='<div class="reason"><b>REASON</b><br>'+escHtml(e.reason)+'</div>';
-      }
-      const shell=frameDoc.createElement('div');
-      shell.className='sheet';
-      shell.innerHTML='<div class="header"><div class="brand">SCALPEL<small>STUDY SQUAD</small></div><div class="report">REVISION REPORT<br>20TH NOTEBOOK</div><div class="date">'+escHtml(dateLabel)+'<br>'+escHtml(sectionLabel)+'</div></div><div class="band"><div><span>SUBJECT</span>'+escHtml(subjectLabel)+'</div><div><span>SECTION</span>'+escHtml(sectionLabel)+'</div></div><div class="frame">'+content+'</div><div class="footer"><div>SCALPEL STUDY SQUAD</div><div>'+escHtml(sectionLabel)+'</div><div>'+escHtml(subjectLabel)+'</div><div>20TH NOTEBOOK</div></div>';
-      frameDoc.body.replaceChildren(shell);
-      await Promise.all([...shell.querySelectorAll('img')].map(img=>img.decode().catch(()=>{})));
-      if(frameDoc.fonts?.ready)await frameDoc.fonts.ready;
-      const canvas=await window.html2canvas(shell,{scale:2,backgroundColor:'#fffaf0',useCORS:true,logging:false});
-      const pagePixelH=Math.floor(canvas.width*pageH/pageW);
-      const pageCount=Math.max(1,Math.ceil(canvas.height/pagePixelH));
-      for(let p=0;p<pageCount;p++){
-        if(index>0||p>0)doc.addPage();
-        const slice=document.createElement('canvas');
-        slice.width=canvas.width;slice.height=Math.min(pagePixelH,canvas.height-p*pagePixelH);
-        slice.getContext('2d').drawImage(canvas,0,p*pagePixelH,canvas.width,slice.height,0,0,canvas.width,slice.height);
-        const image=slice.toDataURL('image/jpeg',0.94);
-        const renderedH=slice.height*pageW/canvas.width;
-        doc.addImage(image,'JPEG',0,0,pageW,renderedH,undefined,'FAST');
-        doc.setDrawColor(32,32,39);doc.setLineWidth(0.35);doc.line(13,pageH-13,pageW-13,pageH-13);
-        doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.setTextColor(32,32,39);
-        doc.text('SCALPEL STUDY SQUAD  |  '+sectionLabel+'  |  '+subjectLabel,13,pageH-8);
-        doc.text('PAGE '+doc.internal.getNumberOfPages(),pageW-13,pageH-8,{align:'right'});
-      }
-      showToast('Rendering PDF '+(index+1)+' / '+data.length+'…');
-    }
-    const filename=(subject==='all'?'All_Subjects':safePart(subject))+'_'+safePart(subtitleExtra)+'.pdf';
-    const blob=doc.output('blob');
-    if(outputMode==='upload')uploadGeneratedPdfToDrive(section,subject,filename,blob);
-    else{
-      doc.save('SSS_'+safePart(sectionLabel)+'_'+filename);
-      showToast('PDF downloaded successfully.');
-    }
-  }finally{host.remove();}
-}
 
 /* ============================================================
    DATA BACKUP & RESTORE — versioned JSON, existing keys preserved
