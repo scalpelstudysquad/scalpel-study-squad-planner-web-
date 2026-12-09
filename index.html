@@ -2933,7 +2933,7 @@ function generateJsPDF(section,subject,subtitleExtra,mode,data,logo,dimMap,outpu
     doc.line(x+16,top+4,x+14,top+10);
     doc.line(x+14,top+10,x+7,top+20);
     doc.line(x+7,top+20,x+5,top+18);
-    doc.setFillColor(C.red);doc.setFont('helvetica','bold');doc.setFontSize(14);textColor(C.red);
+    fill(C.red);doc.setFont('helvetica','bold');doc.setFontSize(14);textColor(C.red);
     doc.text('SCALPEL',x+19,top+10);
     doc.setFontSize(10.5);textColor(C.ink);
     doc.text('STUDY SQUAD',x+19,top+18);
