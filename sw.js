@@ -9,7 +9,7 @@
    ✅ localStorage/IndexedDB never touched
 ============================================================ */
 
-const CACHE_VERSION  = 'sss-v4';
+const CACHE_VERSION  = 'sss-v5';
 const STATIC_CACHE   = CACHE_VERSION + '-static';
 const DYNAMIC_CACHE  = CACHE_VERSION + '-dynamic';
 
@@ -95,29 +95,22 @@ self.addEventListener('fetch', event => {
    Serve shell instantly. Revalidate in background.
 ──────────────────────────────────────────── */
 async function navigationHandler(request) {
-  /* Try the exact URL first, then try index.html as universal fallback */
-  const cached =
-    (await caches.match(request, { ignoreSearch: true })) ||
-    (await caches.match(BASE + 'index.html')) ||
-    (await caches.match(BASE));
-
-  if (cached) {
-    /* Serve cached version immediately, update in background */
-    updateCacheInBackground(request);
-    return cached;
-  }
-
-  /* Nothing cached yet — go to network (first launch with network) */
+  /* Network-first while online so published changes are not hidden by an old shell.
+     Keep the previous shell as a reliable offline fallback. */
   try {
-    const response = await fetch(request);
+    const response = await fetch(request, { cache: 'no-store' });
     if (response && response.status === 200) {
       const cache = await caches.open(STATIC_CACHE);
-      cache.put(request, response.clone());
+      await cache.put(request, response.clone());
+      await cache.put(BASE + 'index.html', response.clone());
     }
     return response;
   } catch (err) {
-    /* Truly offline, nothing cached — return a minimal offline page */
-    return offlineFallback();
+    const cached =
+      (await caches.match(request, { ignoreSearch: true })) ||
+      (await caches.match(BASE + 'index.html')) ||
+      (await caches.match(BASE));
+    return cached || offlineFallback();
   }
 }
 
