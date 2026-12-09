@@ -2531,7 +2531,7 @@ function openUtilityPage(page){
   document.getElementById('bottomTabs').style.display='grid';
   if(page==='saved'){
     const date=document.getElementById('savedDateSelect');
-    if(date&&!date.value)date.value=new Date().toISOString().slice(0,10);
+    if(date&&!date.value)date.value=getLocalDateKey(new Date());
     toggleSavedDateMode();
   }
   window.scrollTo({top:0,behavior:'smooth'});
