@@ -553,223 +553,7 @@ select option{background:var(--bg-card);color:var(--text-primary);}
 [data-theme="light"] .badge-contro{background:#FFEBEE;color:#C62828;border-color:#EF9A9A;}
 
 
-/* ============================================================
-   GOOGLE DRIVE BACKUP — local-first, OAuth broker, app-created files
-============================================================ */
-const DRIVE_AUTH_WORKER='https://20th-notebook-drive-auth.scalpelstudysquad.workers.dev';
-const DRIVE_ROOT_FOLDER='20th Notebook';
-const DRIVE_BACKUP_NAME='20th Notebook Backup.json';
-const DRIVE_DEVICE_KEY='sss_drive_device_v1';
-let googleDriveAccessToken=null,googleDriveTokenExpiry=0,googleDriveSyncTimer=null;
-let googleDriveSyncBusy=false,googleDriveLastSync=0,googleDriveBrokerConnected=false;
 
-function getDriveDeviceId(){
-  let id=localStorage.getItem(DRIVE_DEVICE_KEY);
-  if(!/^[a-f0-9]{64}$/.test(id||'')){
-    const bytes=crypto.getRandomValues(new Uint8Array(32));
-    id=Array.from(bytes,v=>v.toString(16).padStart(2,'0')).join('');
-    localStorage.setItem(DRIVE_DEVICE_KEY,id);
-  }
-  return id;
-}
-function setDriveStatus(message,state='idle'){
-  const wrap=document.getElementById('driveBackupStatus');
-  const label=document.getElementById('driveBackupStatusText');
-  if(wrap)wrap.dataset.state=state;
-  if(label)label.textContent=message;
-}
-function renderDriveConnection(){
-  const connect=document.getElementById('driveConnectActions');
-  const actions=document.getElementById('driveConnectedActions');
-  if(connect)connect.hidden=googleDriveBrokerConnected;
-  if(actions)actions.hidden=!googleDriveBrokerConnected;
-}
-async function ensureBrokerAccessToken(force=false){
-  if(!force&&googleDriveAccessToken&&googleDriveTokenExpiry>Date.now()+30000)return googleDriveAccessToken;
-  const response=await fetch(DRIVE_AUTH_WORKER+'/api/access-token',{
-    method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({device:getDriveDeviceId()})
-  });
-  const data=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(data.error||'Could not refresh the Google Drive connection.');
-  if(!data.connected){
-    googleDriveAccessToken=null;googleDriveTokenExpiry=0;googleDriveBrokerConnected=false;
-    renderDriveConnection();return null;
-  }
-  if(!data.access_token)throw new Error('The Drive authorization service returned no access token.');
-  googleDriveAccessToken=data.access_token;
-  googleDriveTokenExpiry=Date.now()+(Number(data.expires_in)||3600)*1000-60000;
-  googleDriveBrokerConnected=true;renderDriveConnection();
-  return googleDriveAccessToken;
-}
-async function initialiseGoogleDriveConnection(){
-  const params=new URLSearchParams(location.search);
-  const auth=params.get('drive_auth');
-  if(auth)history.replaceState({},document.title,location.pathname+location.hash);
-  try{
-    const token=await ensureBrokerAccessToken(true);
-    if(token){
-      setDriveStatus('Connected. Choose Sync now to back up this device, or Restore from Drive to retrieve an existing backup.','connected');
-    }else{
-      setDriveStatus(auth==='error'?'Google authorization was not completed. You can try connecting again.':'Not connected. Your data remains on this device.','idle');
-    }
-  }catch(error){
-    setDriveStatus('Drive connection check failed: '+error.message,'error');
-  }
-}
-function connectGoogleDrive(){
-  try{
-    const returnTo=location.origin+location.pathname;
-    const official='https://scalpelstudysquad.github.io/scalpel-study-squad-planner-web-/';
-    if(returnTo!==official)throw new Error('Open the official Scalpel Study Squad website to connect Google Drive.');
-    setDriveStatus('Opening secure Google authorization…','syncing');
-    location.href=DRIVE_AUTH_WORKER+'/oauth/start?device='+encodeURIComponent(getDriveDeviceId())+'&return_to='+encodeURIComponent(returnTo);
-  }catch(error){setDriveStatus(error.message,'error');}
-}
-async function driveApi(path,options={}){
-  const token=await ensureBrokerAccessToken();
-  if(!token)throw new Error('Connect Google Drive before continuing.');
-  const response=await fetch('https://www.googleapis.com/drive/v3/'+path,{
-    ...options,headers:{Authorization:'Bearer '+token,...(options.headers||{})}
-  });
-  if(!response.ok){
-    let message='Google Drive request failed (HTTP '+response.status+').';
-    try{message=(await response.json()).error?.message||message;}catch(error){}
-    if(response.status===401){googleDriveAccessToken=null;googleDriveTokenExpiry=0;}
-    throw new Error(message);
-  }
-  return response.status===204?null:response.json();
-}
-function driveQueryEscape(value){return String(value).replace(/\\/g,'\\\\').replace(/'/g,"\\'");}
-async function findOrCreateDriveFolder(name,parentId){
-  const parentClause=parentId?"'"+parentId+"' in parents":"'root' in parents";
-  const query=encodeURIComponent("name='"+driveQueryEscape(name)+"' and mimeType='application/vnd.google-apps.folder' and "+parentClause+" and trashed=false");
-  const result=await driveApi('files?q='+query+'&spaces=drive&fields=files(id,name)&pageSize=100');
-  if(result.files&&result.files.length)return result.files[0].id;
-  const metadata={name:name,mimeType:'application/vnd.google-apps.folder'};
-  if(parentId)metadata.parents=[parentId];
-  const created=await driveApi('files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(metadata)});
-  return created.id;
-}
-async function findDriveFile(name,parentId){
-  const query=encodeURIComponent("'"+parentId+"' in parents and name='"+driveQueryEscape(name)+"' and trashed=false");
-  const result=await driveApi('files?q='+query+'&spaces=drive&fields=files(id,name,mimeType,modifiedTime)&pageSize=100');
-  if(!result.files||!result.files.length)return null;
-  result.files.sort((a,b)=>String(b.modifiedTime||'').localeCompare(String(a.modifiedTime||'')));
-  return result.files[0];
-}
-async function uploadDriveFile(name,parentId,body,mimeType){
-  const existing=await findDriveFile(name,parentId);
-  let id=existing&&existing.id;
-  if(!id){
-    const created=await driveApi('files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name,mimeType:mimeType,parents:[parentId]})});
-    id=created.id;
-  }
-  const token=await ensureBrokerAccessToken();
-  const response=await fetch('https://www.googleapis.com/upload/drive/v3/files/'+encodeURIComponent(id)+'?uploadType=media',{
-    method:'PATCH',headers:{Authorization:'Bearer '+token,'Content-Type':mimeType},body:body
-  });
-  if(!response.ok){
-    let message='Upload failed (HTTP '+response.status+').';
-    try{message=(await response.json()).error?.message||message;}catch(error){}
-    throw new Error(message);
-  }
-  return response.json();
-}
-async function ensureDriveRootFolder(){return findOrCreateDriveFolder(DRIVE_ROOT_FOLDER,null);}
-async function uploadGoogleDriveBackup(){
-  const folder=await ensureDriveRootFolder();
-  const payload=createBackupPayload();
-  payload.cloudBackup={schema:1,deviceUpdatedAt:new Date().toISOString()};
-  await uploadDriveFile(DRIVE_BACKUP_NAME,folder,JSON.stringify(payload),'application/json');
-  googleDriveLastSync=Date.now();
-  return payload;
-}
-async function syncGoogleDriveNow(manual=true){
-  if(googleDriveSyncBusy)return;
-  if(manual)localStorage.setItem('sss_drive_auto_sync_enabled','1');
-  if(!navigator.onLine){setDriveStatus('Offline. Your local data is safe; Drive sync will resume when you are online.','error');return;}
-  googleDriveSyncBusy=true;
-  try{
-    const token=await ensureBrokerAccessToken();
-    if(!token){setDriveStatus('Connect Google Drive to enable cloud backup.','idle');return;}
-    setDriveStatus('Uploading your latest local data…','syncing');
-    const payload=await uploadGoogleDriveBackup();
-    const total=DB_KEYS.reduce((count,key)=>count+payload.data[key].length,0);
-    setDriveStatus('Synced just now · '+total+' entries backed up to Google Drive.','connected');
-  }catch(error){
-    setDriveStatus('Sync failed: '+error.message,'error');
-  }finally{googleDriveSyncBusy=false;}
-}
-function scheduleGoogleDriveSync(){
-  clearTimeout(googleDriveSyncTimer);
-  if(!googleDriveBrokerConnected||localStorage.getItem('sss_drive_auto_sync_enabled')!=='1')return;
-  if(!navigator.onLine){setDriveStatus('Offline. Your local data is safe; sync will resume when online.','error');return;}
-  googleDriveSyncTimer=setTimeout(()=>syncGoogleDriveNow(),1800);
-}
-async function restoreGoogleDriveBackup(){
-  try{
-    if(!await ensureBrokerAccessToken())throw new Error('Connect Google Drive before restoring.');
-    setDriveStatus('Checking Google Drive for your latest backup…','syncing');
-    const folder=await ensureDriveRootFolder();
-    const file=await findDriveFile(DRIVE_BACKUP_NAME,folder);
-    if(!file)throw new Error('No 20th Notebook backup was found in your Google Drive folder.');
-    const token=await ensureBrokerAccessToken();
-    const response=await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(file.id)+'?alt=media',{headers:{Authorization:'Bearer '+token}});
-    if(!response.ok)throw new Error('Could not download the Drive backup (HTTP '+response.status+').');
-    pendingBackupRestore=validateBackupPayload(await response.json());
-    restoreSelectedBackup();
-    if(pendingBackupRestore===null){
-      setDriveStatus('Drive backup restored to this device.','connected');
-    }else{
-      setDriveStatus('Restore cancelled. Your local data was not changed.','connected');
-    }
-  }catch(error){setDriveStatus('Drive restore failed: '+error.message,'error');}
-}
-async function uploadGeneratedPdfToDrive(section,subject,filename,blob){
-  try{
-    if(!await ensureBrokerAccessToken())throw new Error('Connect Google Drive before uploading PDFs.');
-    if(!navigator.onLine)throw new Error('You are offline. The PDF was not uploaded.');
-    const sectionNames={notes:'Notes',facts:'Facts',pyq:'PYQ',swt:'SWT',gt:'GT'};
-    const sectionName=sectionNames[section];
-    if(!sectionName)throw new Error('Unknown study section.');
-    setDriveStatus('Preparing PDF folder in Google Drive…','syncing');
-    const root=await ensureDriveRootFolder();
-    const sectionFolder=await findOrCreateDriveFolder(sectionName,root);
-    const subjectName=subject==='all'?'All Subjects':subject;
-    const subjectFolder=await findOrCreateDriveFolder(subjectName,sectionFolder);
-    await uploadDriveFile(filename,subjectFolder,blob,'application/pdf');
-    setDriveStatus('PDF uploaded: 20th Notebook / '+sectionName+' / '+subjectName+' / '+filename,'connected');
-    showToast('✅ PDF uploaded to Google Drive.');
-  }catch(error){
-    setDriveStatus('PDF upload failed: '+error.message,'error');
-    showToast('PDF upload failed: '+error.message,'error');
-  }
-}
-async function disconnectGoogleDrive(){
-  if(!confirm('Disconnect this device from Google Drive? Your local study data will remain unchanged.'))return;
-  try{
-    const response=await fetch(DRIVE_AUTH_WORKER+'/api/disconnect',{
-      method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({device:getDriveDeviceId()})
-    });
-    if(!response.ok)throw new Error('Could not remove the saved Google Drive connection.');
-    googleDriveAccessToken=null;googleDriveTokenExpiry=0;googleDriveBrokerConnected=false;
-    localStorage.removeItem('sss_drive_auto_sync_enabled');
-    clearTimeout(googleDriveSyncTimer);renderDriveConnection();
-    setDriveStatus('Disconnected. Your local data is unchanged.','idle');
-  }catch(error){setDriveStatus('Disconnect failed: '+error.message,'error');}
-}
-document.addEventListener('visibilitychange',()=>{
-  if(!document.hidden&&googleDriveBrokerConnected&&localStorage.getItem('sss_drive_auto_sync_enabled')==='1'&&navigator.onLine&&Date.now()-googleDriveLastSync>300000)scheduleGoogleDriveSync();
-});
-window.addEventListener('online',()=>{
-  if(googleDriveBrokerConnected&&localStorage.getItem('sss_drive_auto_sync_enabled')==='1')scheduleGoogleDriveSync();
-});
-window.addEventListener('offline',()=>{
-  if(googleDriveBrokerConnected)setDriveStatus('Offline. Your local data is safe; sync will resume when online.','error');
-});
-initialiseGoogleDriveConnection();
 
 
 /* ============================================================
@@ -3468,6 +3252,226 @@ function downloadSavedHistoryPDF(){
   if(!dateInput||!subjectSelect){showToast('PDF controls unavailable for this section.','error');return;}
   dateInput.value=date;subjectSelect.value='all';downloadPDF(section,'daily');
 }
+
+
+/* Google Drive integration */
+/* ============================================================
+   GOOGLE DRIVE BACKUP — local-first, OAuth broker, app-created files
+============================================================ */
+const DRIVE_AUTH_WORKER='https://20th-notebook-drive-auth.scalpelstudysquad.workers.dev';
+const DRIVE_ROOT_FOLDER='20th Notebook';
+const DRIVE_BACKUP_NAME='20th Notebook Backup.json';
+const DRIVE_DEVICE_KEY='sss_drive_device_v1';
+let googleDriveAccessToken=null,googleDriveTokenExpiry=0,googleDriveSyncTimer=null;
+let googleDriveSyncBusy=false,googleDriveLastSync=0,googleDriveBrokerConnected=false;
+
+function getDriveDeviceId(){
+  let id=localStorage.getItem(DRIVE_DEVICE_KEY);
+  if(!/^[a-f0-9]{64}$/.test(id||'')){
+    const bytes=crypto.getRandomValues(new Uint8Array(32));
+    id=Array.from(bytes,v=>v.toString(16).padStart(2,'0')).join('');
+    localStorage.setItem(DRIVE_DEVICE_KEY,id);
+  }
+  return id;
+}
+function setDriveStatus(message,state='idle'){
+  const wrap=document.getElementById('driveBackupStatus');
+  const label=document.getElementById('driveBackupStatusText');
+  if(wrap)wrap.dataset.state=state;
+  if(label)label.textContent=message;
+}
+function renderDriveConnection(){
+  const connect=document.getElementById('driveConnectActions');
+  const actions=document.getElementById('driveConnectedActions');
+  if(connect)connect.hidden=googleDriveBrokerConnected;
+  if(actions)actions.hidden=!googleDriveBrokerConnected;
+}
+async function ensureBrokerAccessToken(force=false){
+  if(!force&&googleDriveAccessToken&&googleDriveTokenExpiry>Date.now()+30000)return googleDriveAccessToken;
+  const response=await fetch(DRIVE_AUTH_WORKER+'/api/access-token',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({device:getDriveDeviceId()})
+  });
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||'Could not refresh the Google Drive connection.');
+  if(!data.connected){
+    googleDriveAccessToken=null;googleDriveTokenExpiry=0;googleDriveBrokerConnected=false;
+    renderDriveConnection();return null;
+  }
+  if(!data.access_token)throw new Error('The Drive authorization service returned no access token.');
+  googleDriveAccessToken=data.access_token;
+  googleDriveTokenExpiry=Date.now()+(Number(data.expires_in)||3600)*1000-60000;
+  googleDriveBrokerConnected=true;renderDriveConnection();
+  return googleDriveAccessToken;
+}
+async function initialiseGoogleDriveConnection(){
+  const params=new URLSearchParams(location.search);
+  const auth=params.get('drive_auth');
+  if(auth)history.replaceState({},document.title,location.pathname+location.hash);
+  try{
+    const token=await ensureBrokerAccessToken(true);
+    if(token){
+      setDriveStatus('Connected. Choose Sync now to back up this device, or Restore from Drive to retrieve an existing backup.','connected');
+    }else{
+      setDriveStatus(auth==='error'?'Google authorization was not completed. You can try connecting again.':'Not connected. Your data remains on this device.','idle');
+    }
+  }catch(error){
+    setDriveStatus('Drive connection check failed: '+error.message,'error');
+  }
+}
+function connectGoogleDrive(){
+  try{
+    const returnTo=location.origin+location.pathname;
+    const official='https://scalpelstudysquad.github.io/scalpel-study-squad-planner-web-/';
+    if(returnTo!==official)throw new Error('Open the official Scalpel Study Squad website to connect Google Drive.');
+    setDriveStatus('Opening secure Google authorization…','syncing');
+    location.href=DRIVE_AUTH_WORKER+'/oauth/start?device='+encodeURIComponent(getDriveDeviceId())+'&return_to='+encodeURIComponent(returnTo);
+  }catch(error){setDriveStatus(error.message,'error');}
+}
+async function driveApi(path,options={}){
+  const token=await ensureBrokerAccessToken();
+  if(!token)throw new Error('Connect Google Drive before continuing.');
+  const response=await fetch('https://www.googleapis.com/drive/v3/'+path,{
+    ...options,headers:{Authorization:'Bearer '+token,...(options.headers||{})}
+  });
+  if(!response.ok){
+    let message='Google Drive request failed (HTTP '+response.status+').';
+    try{message=(await response.json()).error?.message||message;}catch(error){}
+    if(response.status===401){googleDriveAccessToken=null;googleDriveTokenExpiry=0;}
+    throw new Error(message);
+  }
+  return response.status===204?null:response.json();
+}
+function driveQueryEscape(value){return String(value).replace(/\\/g,'\\\\').replace(/'/g,"\\'");}
+async function findOrCreateDriveFolder(name,parentId){
+  const parentClause=parentId?"'"+parentId+"' in parents":"'root' in parents";
+  const query=encodeURIComponent("name='"+driveQueryEscape(name)+"' and mimeType='application/vnd.google-apps.folder' and "+parentClause+" and trashed=false");
+  const result=await driveApi('files?q='+query+'&spaces=drive&fields=files(id,name)&pageSize=100');
+  if(result.files&&result.files.length)return result.files[0].id;
+  const metadata={name:name,mimeType:'application/vnd.google-apps.folder'};
+  if(parentId)metadata.parents=[parentId];
+  const created=await driveApi('files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(metadata)});
+  return created.id;
+}
+async function findDriveFile(name,parentId){
+  const query=encodeURIComponent("'"+parentId+"' in parents and name='"+driveQueryEscape(name)+"' and trashed=false");
+  const result=await driveApi('files?q='+query+'&spaces=drive&fields=files(id,name,mimeType,modifiedTime)&pageSize=100');
+  if(!result.files||!result.files.length)return null;
+  result.files.sort((a,b)=>String(b.modifiedTime||'').localeCompare(String(a.modifiedTime||'')));
+  return result.files[0];
+}
+async function uploadDriveFile(name,parentId,body,mimeType){
+  const existing=await findDriveFile(name,parentId);
+  let id=existing&&existing.id;
+  if(!id){
+    const created=await driveApi('files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name,mimeType:mimeType,parents:[parentId]})});
+    id=created.id;
+  }
+  const token=await ensureBrokerAccessToken();
+  const response=await fetch('https://www.googleapis.com/upload/drive/v3/files/'+encodeURIComponent(id)+'?uploadType=media',{
+    method:'PATCH',headers:{Authorization:'Bearer '+token,'Content-Type':mimeType},body:body
+  });
+  if(!response.ok){
+    let message='Upload failed (HTTP '+response.status+').';
+    try{message=(await response.json()).error?.message||message;}catch(error){}
+    throw new Error(message);
+  }
+  return response.json();
+}
+async function ensureDriveRootFolder(){return findOrCreateDriveFolder(DRIVE_ROOT_FOLDER,null);}
+async function uploadGoogleDriveBackup(){
+  const folder=await ensureDriveRootFolder();
+  const payload=createBackupPayload();
+  payload.cloudBackup={schema:1,deviceUpdatedAt:new Date().toISOString()};
+  await uploadDriveFile(DRIVE_BACKUP_NAME,folder,JSON.stringify(payload),'application/json');
+  googleDriveLastSync=Date.now();
+  return payload;
+}
+async function syncGoogleDriveNow(manual=true){
+  if(googleDriveSyncBusy)return;
+  if(manual)localStorage.setItem('sss_drive_auto_sync_enabled','1');
+  if(!navigator.onLine){setDriveStatus('Offline. Your local data is safe; Drive sync will resume when you are online.','error');return;}
+  googleDriveSyncBusy=true;
+  try{
+    const token=await ensureBrokerAccessToken();
+    if(!token){setDriveStatus('Connect Google Drive to enable cloud backup.','idle');return;}
+    setDriveStatus('Uploading your latest local data…','syncing');
+    const payload=await uploadGoogleDriveBackup();
+    const total=DB_KEYS.reduce((count,key)=>count+payload.data[key].length,0);
+    setDriveStatus('Synced just now · '+total+' entries backed up to Google Drive.','connected');
+  }catch(error){
+    setDriveStatus('Sync failed: '+error.message,'error');
+  }finally{googleDriveSyncBusy=false;}
+}
+function scheduleGoogleDriveSync(){
+  clearTimeout(googleDriveSyncTimer);
+  if(!googleDriveBrokerConnected||localStorage.getItem('sss_drive_auto_sync_enabled')!=='1')return;
+  if(!navigator.onLine){setDriveStatus('Offline. Your local data is safe; sync will resume when online.','error');return;}
+  googleDriveSyncTimer=setTimeout(()=>syncGoogleDriveNow(),1800);
+}
+async function restoreGoogleDriveBackup(){
+  try{
+    if(!await ensureBrokerAccessToken())throw new Error('Connect Google Drive before restoring.');
+    setDriveStatus('Checking Google Drive for your latest backup…','syncing');
+    const folder=await ensureDriveRootFolder();
+    const file=await findDriveFile(DRIVE_BACKUP_NAME,folder);
+    if(!file)throw new Error('No 20th Notebook backup was found in your Google Drive folder.');
+    const token=await ensureBrokerAccessToken();
+    const response=await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(file.id)+'?alt=media',{headers:{Authorization:'Bearer '+token}});
+    if(!response.ok)throw new Error('Could not download the Drive backup (HTTP '+response.status+').');
+    pendingBackupRestore=validateBackupPayload(await response.json());
+    restoreSelectedBackup();
+    if(pendingBackupRestore===null){
+      setDriveStatus('Drive backup restored to this device.','connected');
+    }else{
+      setDriveStatus('Restore cancelled. Your local data was not changed.','connected');
+    }
+  }catch(error){setDriveStatus('Drive restore failed: '+error.message,'error');}
+}
+async function uploadGeneratedPdfToDrive(section,subject,filename,blob){
+  try{
+    if(!await ensureBrokerAccessToken())throw new Error('Connect Google Drive before uploading PDFs.');
+    if(!navigator.onLine)throw new Error('You are offline. The PDF was not uploaded.');
+    const sectionNames={notes:'Notes',facts:'Facts',pyq:'PYQ',swt:'SWT',gt:'GT'};
+    const sectionName=sectionNames[section];
+    if(!sectionName)throw new Error('Unknown study section.');
+    setDriveStatus('Preparing PDF folder in Google Drive…','syncing');
+    const root=await ensureDriveRootFolder();
+    const sectionFolder=await findOrCreateDriveFolder(sectionName,root);
+    const subjectName=subject==='all'?'All Subjects':subject;
+    const subjectFolder=await findOrCreateDriveFolder(subjectName,sectionFolder);
+    await uploadDriveFile(filename,subjectFolder,blob,'application/pdf');
+    setDriveStatus('PDF uploaded: 20th Notebook / '+sectionName+' / '+subjectName+' / '+filename,'connected');
+    showToast('✅ PDF uploaded to Google Drive.');
+  }catch(error){
+    setDriveStatus('PDF upload failed: '+error.message,'error');
+    showToast('PDF upload failed: '+error.message,'error');
+  }
+}
+async function disconnectGoogleDrive(){
+  if(!confirm('Disconnect this device from Google Drive? Your local study data will remain unchanged.'))return;
+  try{
+    const response=await fetch(DRIVE_AUTH_WORKER+'/api/disconnect',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({device:getDriveDeviceId()})
+    });
+    if(!response.ok)throw new Error('Could not remove the saved Google Drive connection.');
+    googleDriveAccessToken=null;googleDriveTokenExpiry=0;googleDriveBrokerConnected=false;
+    localStorage.removeItem('sss_drive_auto_sync_enabled');
+    clearTimeout(googleDriveSyncTimer);renderDriveConnection();
+    setDriveStatus('Disconnected. Your local data is unchanged.','idle');
+  }catch(error){setDriveStatus('Disconnect failed: '+error.message,'error');}
+}
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden&&googleDriveBrokerConnected&&localStorage.getItem('sss_drive_auto_sync_enabled')==='1'&&navigator.onLine&&Date.now()-googleDriveLastSync>300000)scheduleGoogleDriveSync();
+});
+window.addEventListener('online',()=>{
+  if(googleDriveBrokerConnected&&localStorage.getItem('sss_drive_auto_sync_enabled')==='1')scheduleGoogleDriveSync();
+});
+window.addEventListener('offline',()=>{
+  if(googleDriveBrokerConnected)setDriveStatus('Offline. Your local data is safe; sync will resume when online.','error');
+});
+initialiseGoogleDriveConnection();
 </script>
 </body>
 </html>
