@@ -2853,7 +2853,7 @@ async function downloadPDF(section,mode,outputMode='download'){
       catch(imageError){dimMap[e.id]={w:4,h:3};}
     }));
     // The approved vector header does not depend on a remote logo image.
-    generateHtmlPDF(section,subject,subtitleExtra,mode,data,dimMap,outputMode);
+    await generateHtmlPDF(section,subject,subtitleExtra,mode,data,dimMap,outputMode);
   }catch(error){
     console.error('PDF generation failed:',error,error?.stack);
     showToast('PDF generation failed: '+(error?.message||String(error)),'error');
