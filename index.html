@@ -1045,6 +1045,128 @@ input::placeholder,textarea::placeholder{color:#99948a!important;}
 .doc-name-input{width:76px;}.header-tools{gap:5px;}
 }
 
+
+/* ============================================================
+   DARK MODE — COMPLETE PLAYZEBRA PALETTE
+   One coordinated dark palette for every screen and component.
+============================================================ */
+[data-theme="dark"]{
+  --bg-primary:#17191d;--bg-secondary:#202329;--bg-card:#25282f;
+  --bg-input:#1d2026;--border:#625f61;--border-light:#45434a;
+  --accent:#c65a52;--accent-dim:#a9433e;--accent-gold:#806b43;
+  --text-primary:#eee8dc;--text-secondary:#c9c1b5;--text-muted:#9b958c;
+  --danger:#d96860;--danger-dark:#a9433e;--shadow:rgba(0,0,0,.38);
+  --header-bg:#202329;--header-border:#625f61;--section-card-bg:#25282f;
+  --section-text:#eee8dc;--danger-zone-bg:#302426;--subtitle-color:#d17a70;
+  --tab-box-bg:#202329;--tab-indicator:#c65a52;--input-label:#c9c1b5;
+  --popover-bg:#25282f;--advisory-bg:#35302a;
+  --md-primary:#c65a52;--md-primary-l:#c65a52;--md-primary-ll:#d17a70;
+  --md-lb-900:#a9433e;--md-lb-700:#c65a52;--md-lb-500:#c65a52;
+  --md-lb-300:#d17a70;--md-lb-100:#35302a;--md-lb-50:#25282f;
+  --md-navy-900:#17191d;--md-navy-800:#202329;--md-navy-700:#25282f;
+  --md-navy-600:#343840;--md-navy-500:#45434a;--md-navy-400:#625f61;
+  --md-white:#eee8dc;--md-offwhite:#c9c1b5;--md-surface1:#25282f;
+  --md-green:#8b9a78;--md-green-l:#a6b394;
+}
+[data-theme="dark"] body{
+  background-color:#17191d!important;
+  background-image:linear-gradient(rgba(238,232,220,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(238,232,220,.035) 1px,transparent 1px)!important;
+  color:#eee8dc!important;
+}
+/* Masthead and DOC identity */
+[data-theme="dark"] .header{
+  background:#202329!important;color:#eee8dc!important;
+  border-color:#625f61!important;box-shadow:4px 4px 0 rgba(0,0,0,.28)!important;
+}
+[data-theme="dark"] .header-brand .site-title,[data-theme="dark"] .doc-name-text{color:#eee8dc!important;}
+[data-theme="dark"] .brand-kicker,[data-theme="dark"] .doc-label{color:#d17a70!important;}
+[data-theme="dark"] .header-brand .site-subtitle{color:#c9c1b5!important;}
+[data-theme="dark"] .header-divider{border-color:#625f61!important;}
+[data-theme="dark"] .doc-profile{border-left-color:#8b8580!important;}
+[data-theme="dark"] .doc-name-input{background:transparent!important;color:#eee8dc!important;border-bottom-color:#625f61!important;}
+[data-theme="dark"] .doc-name-input::placeholder{color:#9b958c!important;}
+[data-theme="dark"] .doc-name-input:focus{border-bottom-color:#d17a70!important;}
+[data-theme="dark"] .doc-save-btn{background:#c65a52!important;color:#fff8ef!important;border-color:#17191d!important;box-shadow:2px 2px 0 #090a0c!important;}
+[data-theme="dark"] .doc-edit-btn{background:#35302a!important;color:#eee8dc!important;border-color:#8b8580!important;box-shadow:1px 1px 0 #090a0c!important;}
+[data-theme="dark"] .theme-emoji-btn{background:#35302a!important;color:#eee8dc!important;border-color:#8b8580!important;box-shadow:3px 3px 0 #090a0c!important;}
+[data-theme="dark"] .theme-emoji-btn:hover{background:#c65a52!important;color:#fff8ef!important;}
+/* Main navigation and all nested tabs */
+[data-theme="dark"] .tabs-wrapper,[data-theme="dark"] .tabs-nav{background:#202329!important;border-color:#625f61!important;}
+[data-theme="dark"] .tab-btn{background:transparent!important;color:#c9c1b5!important;border-color:#45434a!important;}
+[data-theme="dark"] .tab-btn:hover,[data-theme="dark"] .tab-btn.active{background:#a9433e!important;color:#fff8ef!important;border-color:#a9433e!important;}
+[data-theme="dark"] .sub-tabs-nav{border-color:#625f61!important;}
+[data-theme="dark"] .sub-tab-btn{background:#25282f!important;color:#c9c1b5!important;border-color:#625f61!important;}
+[data-theme="dark"] .sub-tab-btn.active,[data-theme="dark"] .sub-tab-btn:hover{background:#a9433e!important;color:#fff8ef!important;border-color:#a9433e!important;}
+/* Panels, cards, lists, entries and form surfaces */
+[data-theme="dark"] .tab-panel,[data-theme="dark"] .card,[data-theme="dark"] .entries-list,
+[data-theme="dark"] .entry-card,[data-theme="dark"] .entry-item,[data-theme="dark"] .saved-entry,
+[data-theme="dark"] .download-controls,[data-theme="dark"] .pwa-install-card{
+  background:#25282f!important;color:#eee8dc!important;border-color:#625f61!important;
+  box-shadow:3px 3px 0 rgba(0,0,0,.25)!important;
+}
+[data-theme="dark"] .card-title,[data-theme="dark"] .entries-list h3,
+[data-theme="dark"] .danger-title{color:#eee8dc!important;border-color:#625f61!important;}
+[data-theme="dark"] label,[data-theme="dark"] .form-group label{color:#c9c1b5!important;}
+[data-theme="dark"] input,[data-theme="dark"] select,[data-theme="dark"] textarea,
+[data-theme="dark"] .name-popover-input{
+  background:#1d2026!important;color:#eee8dc!important;
+  border:1.5px solid #625f61!important;box-shadow:none!important;
+}
+[data-theme="dark"] input::placeholder,[data-theme="dark"] textarea::placeholder{color:#928c84!important;opacity:1;}
+[data-theme="dark"] input:focus,[data-theme="dark"] select:focus,[data-theme="dark"] textarea:focus{
+  border-color:#d17a70!important;box-shadow:0 0 0 2px rgba(198,90,82,.18)!important;
+}
+[data-theme="dark"] select option{background:#25282f!important;color:#eee8dc!important;}
+[data-theme="dark"] .img-upload-area{
+  background:#202329!important;border:2px dashed #817a72!important;color:#eee8dc!important;
+}
+[data-theme="dark"] .img-upload-area:hover{background:#30272a!important;border-color:#d17a70!important;}
+[data-theme="dark"] .img-upload-text,[data-theme="dark"] .img-upload-text strong{color:#d17a70!important;}
+[data-theme="dark"] .img-preview{border:1px solid #625f61;box-shadow:3px 3px 0 rgba(0,0,0,.25)!important;}
+/* Buttons and action controls */
+[data-theme="dark"] .btn-primary{background:#c65a52!important;color:#fff8ef!important;border-color:#c65a52!important;}
+[data-theme="dark"] .btn-gold{background:#806b43!important;color:#fff4df!important;border-color:#a18a5d!important;}
+[data-theme="dark"] .btn-outline{background:transparent!important;color:#d17a70!important;border-color:#c65a52!important;}
+[data-theme="dark"] .btn-outline:hover{background:rgba(198,90,82,.14)!important;}
+[data-theme="dark"] .btn-danger{background:#a9433e!important;color:#fff8ef!important;border-color:#d96860!important;}
+[data-theme="dark"] .btn-install{background:#a9433e!important;color:#fff8ef!important;}
+/* Danger zone: deliberate muted red, not a bright warning panel */
+[data-theme="dark"] .danger-card{
+  background:#302426!important;border:1.5px solid #75413f!important;
+  border-left:5px solid #c65a52!important;box-shadow:3px 3px 0 rgba(0,0,0,.28)!important;
+}
+[data-theme="dark"] .danger-title{color:#e17b72!important;}
+[data-theme="dark"] .danger-desc{color:#c9c1b5!important;}
+[data-theme="dark"] .danger-actions .btn-danger{background:#873b38!important;}
+/* Advisory and PRE-TIP panels */
+[data-theme="dark"] .advisory-bar{
+  background:#35302a!important;color:#e7dece!important;border-color:#62584a!important;
+}
+[data-theme="dark"] .advisory-bar strong{color:#e17b72!important;}
+[data-theme="dark"] .advice-banner{
+  background:#35302a!important;color:#eee8dc!important;
+  border-color:#74644b!important;border-left-color:#c65a52!important;
+  box-shadow:4px 4px 0 rgba(0,0,0,.28)!important;
+}
+[data-theme="dark"] .advice-icon{background:#c65a52!important;color:#fff8ef!important;border-color:#17191d!important;}
+[data-theme="dark"] .advice-title{color:#e17b72!important;}
+[data-theme="dark"] .advice-text,[data-theme="dark"] .advice-text strong{color:#eee8dc!important;}
+/* PWA install, footer notice, dialogs and transient UI */
+[data-theme="dark"] .pwa-install-card{background:#25282f!important;border-color:#625f61!important;}
+[data-theme="dark"] .pwa-install-title,[data-theme="dark"] .pwa-install-name{color:#eee8dc!important;}
+[data-theme="dark"] .pwa-install-desc,[data-theme="dark"] .pwa-ios-tip{color:#c9c1b5!important;}
+[data-theme="dark"] #pwaInstallBanner{background:#202329!important;border-color:#c65a52!important;}
+[data-theme="dark"] #pwaInstallBanner div{color:#eee8dc!important;}
+[data-theme="dark"] #pwaInstallBanner button#pwaInstallBtn{background:#a9433e!important;color:#fff8ef!important;}
+[data-theme="dark"] .modal{background:#25282f!important;color:#eee8dc!important;border-color:#625f61!important;}
+[data-theme="dark"] .modal h3,[data-theme="dark"] .modal p{color:#eee8dc!important;}
+[data-theme="dark"] .toast{background:#25282f!important;color:#eee8dc!important;border-color:#625f61!important;}
+[data-theme="dark"] .name-popover{background:#25282f!important;color:#eee8dc!important;border-color:#625f61!important;}
+[data-theme="dark"] .name-popover-prefix{background:#35302a!important;color:#e7dece!important;}
+[data-theme="dark"] .no-entries,[data-theme="dark"] .entry-meta,[data-theme="dark"] .compress-status{color:#aaa39a!important;}
+[data-theme="dark"] .badge-silly{background:#35302a!important;color:#e7dece!important;border-color:#625f61!important;}
+[data-theme="dark"] .reason-badge{background:#35302a!important;color:#d7c8b0!important;border-color:#625f61!important;}
+
 </style>
 </head>
 <body>
