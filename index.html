@@ -3333,8 +3333,7 @@ async function initialiseGoogleDriveConnection(){
 function connectGoogleDrive(){
   try{
     const returnTo=location.origin+location.pathname;
-    const official='https://scalpelstudysquad.github.io/scalpel-study-squad-planner-web-/';
-    if(returnTo!==official)throw new Error('Open the official website or the approved staging preview to connect Google Drive.');
+    if(!isAllowedDriveSite())throw new Error('Open the official website or the approved staging preview to connect Google Drive.');
     setDriveStatus('Opening secure Google authorization…','syncing');
     location.href=DRIVE_AUTH_WORKER+'/oauth/start?device='+encodeURIComponent(getDriveDeviceId())+'&return_to='+encodeURIComponent(returnTo);
   }catch(error){setDriveStatus(error.message,'error');}
