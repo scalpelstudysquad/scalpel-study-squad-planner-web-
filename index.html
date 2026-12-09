@@ -2846,10 +2846,12 @@ async function downloadPDF(section,mode,outputMode='download'){
   if(!data.length){showToast('❌ No entries found for '+(subject==='all'?'all subjects':subject)+' in '+subtitleExtra+'.','error');return;}
   showToast('⏳ Generating PDF...');
   const dimMap={};
-  await Promise.all(data.filter(e=>e.image).map(e=>preloadImageDims(e.image).then(dims=>{dimMap[e.id]=dims;})));
-  // The approved PDF header is drawn with vector artwork; it does not need a remote logo image.
-  // Generate directly after image dimensions are ready so a failed logo request cannot stall export.
   try{
+    await Promise.all(data.filter(e=>e.image).map(async e=>{
+      try{dimMap[e.id]=await preloadImageDims(e.image);}
+      catch(imageError){dimMap[e.id]={w:4,h:3};}
+    }));
+    // The approved vector header does not depend on a remote logo image.
     generateJsPDF(section,subject,subtitleExtra,mode,data,null,dimMap,outputMode);
   }catch(error){
     console.error('PDF generation failed:',error);
@@ -3036,8 +3038,17 @@ function generateJsPDF(section,subject,subtitleExtra,mode,data,logo,dimMap,outpu
     }catch(e){console.warn('PDF image could not be placed:',e);}
   }
   function calcImageSize(pxW,pxH,maxW,maxH){
-    const aspect=pxW/pxH;let w=maxW,h=maxW/aspect;
-    if(h>maxH){h=maxH;w=maxH*aspect;}
+    // Guard every image-derived coordinate before it reaches jsPDF.f2.
+    const sourceW=Number(pxW),sourceH=Number(pxH);
+    const safeW=Number.isFinite(sourceW)&&sourceW>0?sourceW:4;
+    const safeH=Number.isFinite(sourceH)&&sourceH>0?sourceH:3;
+    const limitW=Number.isFinite(Number(maxW))&&Number(maxW)>0?Number(maxW):78;
+    const limitH=Number.isFinite(Number(maxH))&&Number(maxH)>0?Number(maxH):82;
+    const aspect=safeW/safeH;
+    let w=limitW,h=limitW/aspect;
+    if(!Number.isFinite(h)||h>limitH){h=limitH;w=limitH*aspect;}
+    if(!Number.isFinite(w)||w<=0)w=4;
+    if(!Number.isFinite(h)||h<=0)h=3;
     return{w:Math.round(w*10)/10,h:Math.round(h*10)/10};
   }
 
@@ -3051,7 +3062,11 @@ function generateJsPDF(section,subject,subtitleExtra,mode,data,logo,dimMap,outpu
     if(!hasImg){
       renderText(entry,M,CW,null);
     }else{
-      const dims=dimMap[entry.id]||{w:4,h:3};
+      const rawDims=dimMap[entry.id]||{w:4,h:3};
+      const dims={
+        w:Number.isFinite(Number(rawDims.w))&&Number(rawDims.w)>0?Number(rawDims.w):4,
+        h:Number.isFinite(Number(rawDims.h))&&Number(rawDims.h)>0?Number(rawDims.h):3
+      };
       const aspect=dims.w/dims.h;
       if(aspect>1.2){
         const sz=calcImageSize(dims.w,dims.h,CW,82);
@@ -3073,8 +3088,9 @@ function generateJsPDF(section,subject,subtitleExtra,mode,data,logo,dimMap,outpu
       }
     }
     ensureSpace(8);
-    stroke(C.line);doc.setLineWidth(0.28);doc.setLineDashPattern([1,1.2],0);
-    doc.line(M,y,PW-M,y);doc.setLineDashPattern([],0);
+    // Manual finite dash segments avoid jsPDF dash-array formatting edge cases.
+    stroke(C.line);doc.setLineWidth(0.28);
+    for(let dx=M;dx<PW-M;dx+=2.4)doc.line(dx,y,Math.min(dx+1.2,PW-M),y);
     y+=7;
   });
 
