@@ -113,6 +113,7 @@ function build(){let all=[];entries.forEach((e,i)=>all.push(...renderEntry(e,i))
     const {jsPDF}=window.jspdf;
     const doc=new jsPDF({unit:'mm',format:'a4',orientation:'portrait',compress:true});
     const pages=[...root.querySelectorAll('.page')];
+    if(!pages.length)throw new Error('No PDF pages were created. Please try again.');
     for(let i=0;i<pages.length;i++){
       const canvas=await html2canvas(pages[i],{
         scale:2,useCORS:true,allowTaint:false,backgroundColor:'#fffaf0',logging:false,
@@ -129,6 +130,7 @@ function build(){let all=[];entries.forEach((e,i)=>all.push(...renderEntry(e,i))
           }
         }
       });
+      if(!canvas.width||!canvas.height)throw new Error('The PDF page could not be rendered. Please try again.');
       const image=canvas.toDataURL('image/jpeg',0.94);
       if(i)doc.addPage('a4','portrait');
       doc.addImage(image,'JPEG',0,0,210,297,undefined,'FAST');
