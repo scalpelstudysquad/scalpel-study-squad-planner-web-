@@ -1169,81 +1169,41 @@ input::placeholder,textarea::placeholder{color:#99948a!important;}
 
 
 /* 
-/* ============================================================
-   RESPONSIVE HEADER — SINGLE SOURCE OF TRUTH
-   Portrait phones use the compact title + post-navigation greeting.
-   Every wider layout uses the full brand + inline doctor profile.
-============================================================ */
+
+/* RESPONSIVE HEADER — FINAL POLISH */
 .brand-full{display:block!important;white-space:nowrap!important;}
 .brand-short,.brand-portrait-title{display:none!important;}
 .mobile-doctor-btn{display:none!important;}
 .mobile-greeting,.mobile-name-editor{display:none;}
-.header{display:flex;align-items:center;justify-content:space-between;gap:18px;min-width:0;}
-.header-brand{display:flex;align-items:center;gap:14px;flex:1 1 auto;min-width:0;}
-.header-brand .logo-img{display:block;width:68px;height:68px;flex:0 0 68px;object-fit:contain;}
-.header-brand-copy{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;flex:1 1 auto;min-width:0;overflow:visible;}
-.header-brand .brand-full{font-size:clamp(28px,3.1vw,44px)!important;line-height:.98!important;letter-spacing:-.6px!important;}
-.header-brand .site-subtitle{display:block!important;white-space:nowrap!important;font-size:11px!important;margin-top:6px!important;}
-.header-tools{display:flex;align-items:center;gap:14px;flex:0 0 auto;}
-.doc-profile{display:flex;min-width:165px;max-width:255px;flex:0 1 255px;padding:4px 12px 4px 16px;}
+.doc-profile{flex:0 1 390px;min-width:230px;max-width:390px;}
 .doc-name-row{width:100%;min-width:0;}
-.doc-name-text{display:inline-block;max-width:100%;overflow-wrap:anywhere;}
-.header-divider{display:block;height:58px;}
-.theme-emoji-btn{flex:0 0 44px;}
-.mobile-name-editor{background:#fffdf7;border-bottom:2px solid #20232d;padding:12px 16px;}
-.mobile-name-editor label{display:block;color:#20232d;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:700;margin-bottom:6px;}
-.mobile-name-editor-row{display:flex;gap:8px;}
-.mobile-name-editor-row input{flex:1;min-width:0;background:#fff!important;color:#20232d!important;border:1.5px solid #777!important;padding:9px!important;}
-.mobile-name-editor-row button{background:#b63832;color:white;border:2px solid #20232d;padding:8px 12px;font-weight:800;box-shadow:2px 2px 0 #20232d;}
-
-/* Portrait phone: logo + two deliberately separate title lines + icon controls */
+.doc-name-text{white-space:nowrap!important;overflow:visible!important;overflow-wrap:normal!important;word-break:normal!important;font-size:clamp(13px,1.3vw,18px)!important;letter-spacing:-.3px!important;}
 @media screen and (max-width:600px) and (orientation:portrait){
-  #siteHeader.header{min-height:82px!important;padding:9px 10px!important;gap:6px!important;overflow:visible!important;}
-  #siteHeader .header-brand{flex:1 1 auto!important;min-width:0!important;gap:9px!important;}
-  #siteHeader .header-brand .logo-img{display:block!important;width:46px!important;height:46px!important;flex:0 0 46px!important;}
-  #siteHeader .header-brand-copy{display:flex!important;flex:1 1 auto!important;min-width:0!important;width:auto!important;overflow:visible!important;}
-  #siteHeader .header-brand .brand-full,
-  #siteHeader .header-brand .brand-short,
-  #siteHeader .header-brand .site-subtitle{display:none!important;}
-  #siteHeader .header-brand .brand-portrait-title{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:2px!important;white-space:normal!important;overflow:visible!important;margin:0!important;width:auto!important;max-width:100%!important;line-height:1!important;}
-  #siteHeader .portrait-book-title{display:block!important;color:#b63832!important;font-family:'Barlow Condensed',sans-serif!important;font-size:clamp(22px,6.1vw,28px)!important;font-weight:900!important;line-height:1!important;letter-spacing:0!important;white-space:nowrap!important;margin:0!important;}
-  #siteHeader .portrait-report-title{display:block!important;color:#20232d!important;font-family:'IBM Plex Mono',monospace!important;font-size:clamp(10px,2.8vw,12px)!important;font-weight:600!important;line-height:1.2!important;letter-spacing:0!important;white-space:nowrap!important;margin:2px 0 0!important;}
-  #siteHeader .header-tools{gap:6px!important;flex:0 0 auto!important;}
-  #siteHeader .doc-profile,#siteHeader .header-divider{display:none!important;}
-  #siteHeader .mobile-doctor-btn{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:34px!important;height:36px!important;flex:0 0 34px!important;padding:2px!important;font-size:16px!important;}
-  #siteHeader .theme-emoji-btn{width:36px!important;height:36px!important;flex:0 0 36px!important;font-size:19px!important;}
-  #tabsWrapper{margin-bottom:0!important;}
-  #mobileGreeting.mobile-greeting{display:block!important;background:transparent!important;color:#20232d!important;font-family:'IBM Plex Mono',monospace!important;font-size:11px!important;font-weight:500!important;line-height:1.25!important;letter-spacing:0!important;padding:4px 14px!important;margin:0!important;border:0!important;box-shadow:none!important;min-height:0!important;}
-  #mobileGreeting:empty{display:none!important;}
-  #mobileNameEditor.mobile-name-editor{display:none;background:#fffdf7!important;border:0!important;border-bottom:1px solid #d5cfc3!important;padding:8px 12px!important;}
-  #mobileNameEditor[style*="display: block"]{display:block!important;}
+ #siteHeader .header-brand .brand-full{display:block!important;color:#b63832!important;font-family:'Barlow Condensed',sans-serif!important;font-size:clamp(22px,5.8vw,29px)!important;font-weight:900!important;letter-spacing:-.2px!important;line-height:1!important;white-space:normal!important;text-transform:uppercase!important;}
+ #siteHeader .header-brand .site-subtitle{display:block!important;color:#20232d!important;font-family:'IBM Plex Mono',monospace!important;font-size:clamp(9px,2.5vw,11px)!important;font-weight:600!important;letter-spacing:0!important;line-height:1.25!important;white-space:normal!important;margin-top:4px!important;text-align:left!important;}
+ #siteHeader .header-brand .brand-short,#siteHeader .header-brand .brand-portrait-title{display:none!important;}
+ #siteHeader .header-brand .logo-img{display:block!important;width:46px!important;height:46px!important;flex:0 0 46px!important;}
+ #siteHeader .doc-profile,#siteHeader .header-divider{display:none!important;}
+ #siteHeader .mobile-doctor-btn{display:inline-flex!important;}
+ #mobileGreeting.mobile-greeting{display:block!important;color:#20232d!important;background:transparent!important;font-family:'IBM Plex Mono',monospace!important;font-size:10px!important;font-weight:500!important;line-height:1.2!important;padding:3px 12px!important;margin:0!important;border:0!important;box-shadow:none!important;min-height:0!important;}
+ #mobileGreeting:empty{display:none!important;}
+ #siteHeader .doc-name-text{display:none!important;}
+ #mobileNameEditor.mobile-name-editor{display:none;background:#fffdf7!important;border:0!important;padding:8px 12px!important;}
+ #mobileNameEditor[style*="display: block"]{display:block!important;}
 }
-
-/* Wider phones in landscape and compact tablets: full brand stays on one line */
+@media screen and (min-width:601px){
+ #siteHeader .brand-full{display:block!important;color:#20232d!important;}
+ #siteHeader .site-subtitle{display:block!important;color:#5b5b59!important;}
+ #siteHeader .mobile-doctor-btn{display:none!important;}
+ #mobileGreeting{display:none!important;}
+ #mobileNameEditor{display:none!important;}
+}
 @media screen and (min-width:601px) and (max-width:900px){
-  #siteHeader.header{min-height:82px!important;padding:8px 12px!important;gap:10px!important;}
-  #siteHeader .header-brand{gap:9px!important;min-width:0!important;}
-  #siteHeader .header-brand .logo-img{width:52px!important;height:52px!important;flex:0 0 52px!important;}
-  #siteHeader .header-brand .brand-full{font-size:clamp(25px,3.8vw,34px)!important;white-space:nowrap!important;}
-  #siteHeader .header-brand .site-subtitle{font-size:9px!important;margin-top:4px!important;}
-  #siteHeader .header-tools{gap:8px!important;}
-  #siteHeader .doc-profile{min-width:130px!important;max-width:190px!important;flex:0 1 190px!important;padding:3px 8px 3px 10px!important;}
-  #siteHeader .doc-label{font-size:10px!important;margin-bottom:3px!important;}
-  #siteHeader .doc-name-input{width:100px!important;font-size:12px!important;}
-  #siteHeader .doc-name-text{font-size:12px!important;}
-  #siteHeader .doc-save-btn{font-size:11px!important;padding:5px 6px!important;}
-  #siteHeader .header-divider{height:46px!important;}
-  #siteHeader .theme-emoji-btn{width:36px!important;height:36px!important;flex-basis:36px!important;font-size:19px!important;}
-  #siteHeader .mobile-doctor-btn{display:none!important;}
+ #siteHeader .doc-profile{min-width:205px!important;max-width:310px!important;flex:0 1 310px!important;}
+ #siteHeader .doc-name-text{font-size:13px!important;}
 }
-
-/* Dark-mode equivalents for the mobile-only editor and doctor icon */
-[data-theme="dark"] .mobile-name-editor{background:#202329!important;border-color:#625f61!important;}
-[data-theme="dark"] .mobile-name-editor label{color:#c9c1b5!important;}
-[data-theme="dark"] .mobile-name-editor-row input{background:#1d2026!important;color:#eee8dc!important;border-color:#625f61!important;}
-[data-theme="dark"] .mobile-name-editor-row button{background:#a9433e!important;border-color:#17191d!important;}
-[data-theme="dark"] .mobile-doctor-btn{background:#35302a!important;color:#eee8dc!important;border-color:#8b8580!important;box-shadow:3px 3px 0 #090a0c!important;}
 [data-theme="dark"] #mobileGreeting{color:#eee8dc!important;}
+[data-theme="dark"] .doc-name-text{color:#eee8dc!important;}
 
 </style>
 </head>
@@ -1275,7 +1235,7 @@ input::placeholder,textarea::placeholder{color:#99948a!important;}
   </div>
   <div class="header-tools">
     <div class="doc-profile" id="docProfile">
-      <div class="doc-label">DR.</div>
+      <div class="doc-label" id="docLabel">DR.</div>
       <div class="doc-name-row">
         <input class="doc-name-input" id="docNameInput" type="text" maxlength="40" placeholder="Enter your name" autocomplete="name" aria-label="Your name" onkeydown="if(event.key==='Enter')saveDocName()"/>
         <span class="doc-name-text" id="docNameText"></span>
@@ -1925,6 +1885,8 @@ function renderDocName(){
   docNameSave.style.display=hasName?'none':'inline-block';
   docNameText.style.display=hasName?'inline':'none';
   docNameText.textContent=hasName?'Hello, Dr. '+name:'';
+  const docLabel=document.getElementById('docLabel');
+  if(docLabel)docLabel.style.display=hasName?'none':'block';
   docNameEdit.style.display=hasName?'inline-block':'none';
   if(!hasName)docNameInput.value='';
   if(mobileDocNameInput)mobileDocNameInput.value=name;
