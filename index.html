@@ -240,10 +240,11 @@ body::before{
 }
 @keyframes splashRuleDraw{to{transform:scaleX(1);}}
 /* Restrained page and interaction motion */
-@keyframes sssPageEnter{from{opacity:0;transform:translateY(7px);}to{opacity:1;transform:translateY(0);}}
-.tab-panel.active{animation:sssPageEnter .2s ease-out both;}
-.utility-page:not([hidden]){animation:sssPageEnter .2s ease-out both;}
-.tab-btn{transition:background-color .18s ease,color .18s ease,transform .18s ease,box-shadow .18s ease;}
+/* Minimal study-section transitions: fast opacity only, no movement. */
+.tab-panel.active{animation:sssTabFade .12s ease-out both;}
+@keyframes sssTabFade{from{opacity:.88;}to{opacity:1;}}
+.utility-page:not([hidden]){animation:sssTabFade .12s ease-out both;}
+.tab-btn{transition:background-color .12s ease,color .12s ease;}
 .tab-btn:active,.sub-tab-btn:active,.btn:active{transform:translateY(1px) scale(.985);}
 .theme-emoji-btn{transition:background .2s,transform .28s cubic-bezier(.2,.8,.2,1);}
 .theme-emoji-btn:active{transform:rotate(24deg) scale(.92);}
