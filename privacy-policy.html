@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0A1929">
+  <title>Privacy Policy — 20th Notebook</title>
+  <meta name="description" content="Privacy Policy for 20th Notebook, including its optional Google Drive backup and restore features.">
+  <style>
+    :root{color-scheme:light dark;--bg:#f5f7fa;--panel:#fff;--ink:#172334;--muted:#5b6878;--line:#dce3eb;--accent:#1769aa}
+    @media(prefers-color-scheme:dark){:root{--bg:#101923;--panel:#182431;--ink:#edf3f8;--muted:#b4c0cc;--line:#344454;--accent:#8bc5ff}}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif}
+    main{width:min(860px,calc(100% - 32px));margin:36px auto;padding:clamp(22px,5vw,48px);background:var(--panel);border:1px solid var(--line);border-radius:18px}
+    h1{font-size:clamp(30px,5vw,42px);line-height:1.15;margin:0 0 8px}
+    h2{font-size:21px;margin:30px 0 8px}
+    p,li{color:var(--muted)}
+    a{color:var(--accent);overflow-wrap:anywhere}
+    .updated{font-size:14px;color:var(--muted);margin:0 0 26px}
+    .back{display:inline-block;margin-top:28px}
+  </style>
+</head>
+<body>
+<main>
+  <h1>Privacy Policy</h1>
+  <p class="updated">20th Notebook · Effective date: 10 December 2026</p>
+
+  <p>20th Notebook is a study and revision application. This policy explains what information is stored by the app and how the optional Google Drive backup and restore feature handles information.</p>
+
+  <h2>1. Information stored on your device</h2>
+  <p>Your study entries and app preferences are stored locally in your browser or installed app on your device. The app does not require you to create a 20th Notebook account. Your local study data remains on your device unless you choose to export it or use an optional cloud feature.</p>
+
+  <h2>2. Optional Google Drive access</h2>
+  <p>If you choose Connect Google Drive, Google asks you to sign in and grant permission. 20th Notebook requests the Google Drive <code>drive.file</code> permission. This is a narrow, non-sensitive scope intended to let the app create and manage the specific files it uses; it does not grant general access to your entire Drive.</p>
+  <p>When you use backup, the app creates or updates a folder named <strong>20th Notebook</strong> in your Google Drive. The app can place a backup file named <strong>20th Notebook Backup.json</strong> in that folder. If you choose to upload generated PDFs, those files are placed in subfolders within the same app folder. Restore reads the app's backup file and applies the data to the device after you confirm the restore flow.</p>
+  <p>Backup and PDF uploads happen only after you connect Google Drive and use the relevant feature. Automatic backup may run while the app is open, online, connected, and automatic sync is enabled. You can disconnect the integration from the app.</p>
+
+  <h2>3. How Google authorization information is handled</h2>
+  <p>The Google authorization flow is handled by a Cloudflare Worker operated for 20th Notebook. The Worker exchanges the authorization code with Google and stores the refresh token encrypted using AES-GCM in Cloudflare Workers KV, associated with a random device identifier. Temporary authorization state is stored for up to 10 minutes. The Worker does not receive your study backup contents or uploaded PDFs. The app uses the resulting short-lived access token in your browser to communicate directly with the Google Drive API.</p>
+  <p>Disconnecting Google Drive from the app asks Google to revoke the refresh token and deletes the corresponding encrypted token from the Worker's storage. Disconnecting does not delete backup files already saved in your Google Drive; you can delete those files or the 20th Notebook folder from Drive yourself.</p>
+
+  <h2>4. How information is used and shared</h2>
+  <p>Information is used only to provide the study application and the backup, restore, and PDF-upload features you choose to use. Google processes authorization and Drive requests under Google's privacy policy and terms. Cloudflare provides the Worker and encrypted token storage infrastructure under Cloudflare's privacy policy.</p>
+  <p>20th Notebook does not sell your personal information or Google Drive data. Study backup contents and PDFs are not sent to the 20th Notebook authentication Worker.</p>
+
+  <h2>5. Retention and deletion</h2>
+  <ul>
+    <li>Local study information remains in the browser or app on your device until you delete it or clear the app's local data.</li>
+    <li>Backup files and uploaded PDFs remain in your Google Drive until you delete them.</li>
+    <li>The encrypted refresh token is retained while the device remains connected, until you disconnect or revoke access. Temporary OAuth state expires after 10 minutes.</li>
+  </ul>
+  <p>You can also review or revoke the app's Google Account access at <a href="https://myaccount.google.com/connections">Google Account connections</a>.</p>
+
+  <h2>6. Security</h2>
+  <p>Connections use HTTPS. Refresh tokens stored by the authentication Worker are encrypted at rest using AES-GCM. No method of electronic storage or transmission is completely secure, so absolute security cannot be guaranteed.</p>
+
+  <h2>7. Children's privacy</h2>
+  <p>20th Notebook is a general study tool and is not designed to knowingly collect personal information from children through an account-registration system. If you believe personal information has been provided to us inappropriately, contact us using the address below.</p>
+
+  <h2>8. Changes to this policy</h2>
+  <p>This policy may be updated when app functionality or applicable requirements change. The effective date at the top of this page will be revised when changes are made.</p>
+
+  <h2>9. Contact</h2>
+  <p>For privacy questions or requests, contact <a href="mailto:scalpelstudysquad@gmail.com">scalpelstudysquad@gmail.com</a>.</p>
+
+  <a class="back" href="./">Return to 20th Notebook</a>
+</main>
+</body>
+</html>
