@@ -3349,16 +3349,37 @@ window.addEventListener('appinstalled',()=>{
 });
 
 // SAVED HISTORY VIEWER — reads existing local DB without changing its schema
+// SAVED HISTORY VIEWER — local-calendar date filtering for legacy and new entries
 function renderSavedHistory(){
   const section=document.getElementById('savedSectionSelect')?.value||'notes';
+  const mode=document.getElementById('savedDateMode')?.value||'daily';
   const date=document.getElementById('savedDateSelect')?.value||'';
+  const month=document.getElementById('savedMonthSelect')?.value||'';
+  const from=document.getElementById('savedFromDate')?.value||'';
+  const to=document.getElementById('savedToDate')?.value||'';
   const list=document.getElementById('savedHistoryList');
   const heading=document.getElementById('savedResultsHeading');
   if(!list)return;
-  if(heading)heading.textContent=(SECTION_LABELS[section]||section)+' · '+(date||'Select a date');
-  const entries=(DB[section]||[]).filter(e=>e.date===date).sort((a,b)=>(b.timestamp||'').localeCompare(a.timestamp||''));
-  if(!date){list.innerHTML='<div class="no-entries">Select a date to view entries.</div>';return;}
-  if(!entries.length){list.innerHTML='<div class="no-entries">No entries found for this date.</div>';return;}
+  if(mode==='custom'&&from&&to&&from>to){
+    if(heading)heading.textContent=(SECTION_LABELS[section]||section)+' · Invalid date range';
+    list.innerHTML='<div class="no-entries">From Date must be on or before To Date.</div>';
+    return;
+  }
+  const ready=mode==='daily'?!!date:mode==='monthly'?!!month:!!(from&&to);
+  const rangeLabel=mode==='daily'?date:mode==='monthly'?month:(from&&to?from+' – '+to:'Select a date range');
+  if(heading)heading.textContent=(SECTION_LABELS[section]||section)+' · '+(rangeLabel||'Select a date');
+  if(!ready){
+    list.innerHTML='<div class="no-entries">'+(mode==='daily'?'Select a date to view entries.':mode==='monthly'?'Select a month and year to view entries.':'Select both dates to view entries.')+'</div>';
+    return;
+  }
+  const entries=(DB[section]||[]).filter(e=>{
+    const entryDate=getEntryDateKey(e);
+    return mode==='daily'?entryDate===date:mode==='monthly'?entryDate.substring(0,7)===month:(entryDate>=from&&entryDate<=to);
+  }).sort((a,b)=>getEntryDateKey(b).localeCompare(getEntryDateKey(a))||String(b.timestamp||'').localeCompare(String(a.timestamp||'')));
+  if(!entries.length){
+    list.innerHTML='<div class="no-entries">No entries found for the selected '+(mode==='daily'?'date.':mode==='monthly'?'month.':'date range.')+'</div>';
+    return;
+  }
   list.innerHTML=entries.map(e=>{
     const title=section==='notes'?(e.topic||'Note'):(e.question||e.topic||SECTION_LABELS[section]);
     const preview=section==='notes'?e.text:(e.answer||e.correct||'');
