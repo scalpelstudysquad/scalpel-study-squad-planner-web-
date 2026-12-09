@@ -1613,6 +1613,7 @@ textarea{line-height:1.5!important;}
     <div class="sub-tabs-nav">
       <button class="sub-tab-btn active" onclick="switchSubTab(this,'notes-daily')">By Date</button>
       <button class="sub-tab-btn" onclick="switchSubTab(this,'notes-monthly')">By Month</button>
+      <button class="sub-tab-btn" onclick="switchSubTab(this,'notes-custom')">Custom Range</button>
     </div>
     <div class="sub-tab-panel active" id="notes-daily">
       <div class="download-controls">
@@ -1627,6 +1628,14 @@ textarea{line-height:1.5!important;}
         <div class="form-group"><label>Month</label><input type="month" id="notes-dl-month"/></div>
         <button class="btn btn-gold btn-sm" onclick="downloadPDF('notes','monthly')">⬇ Download PDF</button>
       </div>
+    <div class="sub-tab-panel" id="notes-custom">
+      <div class="download-controls">
+        <div class="form-group"><label>Subject</label><select id="notes-dl-subject-custom"></select></div>
+        <div class="form-group"><label>From Date</label><input type="date" id="notes-dl-from"/></div>
+        <div class="form-group"><label>To Date</label><input type="date" id="notes-dl-to"/></div>
+        <button class="btn btn-gold btn-sm" onclick="downloadPDF('notes','custom')">⬇ Download PDF</button>
+      </div>
+    </div>
     </div>
   </div>
   <div class="entries-list" id="entries-notes">
@@ -1683,6 +1692,7 @@ textarea{line-height:1.5!important;}
     <div class="sub-tabs-nav">
       <button class="sub-tab-btn active" onclick="switchSubTab(this,'facts-daily')">By Date</button>
       <button class="sub-tab-btn" onclick="switchSubTab(this,'facts-monthly')">By Month</button>
+      <button class="sub-tab-btn" onclick="switchSubTab(this,'facts-custom')">Custom Range</button>
     </div>
     <div class="sub-tab-panel active" id="facts-daily">
       <div class="download-controls">
@@ -1697,6 +1707,14 @@ textarea{line-height:1.5!important;}
         <div class="form-group"><label>Month</label><input type="month" id="facts-dl-month"/></div>
         <button class="btn btn-gold btn-sm" onclick="downloadPDF('facts','monthly')">⬇ Download PDF</button>
       </div>
+    <div class="sub-tab-panel" id="facts-custom">
+      <div class="download-controls">
+        <div class="form-group"><label>Subject</label><select id="facts-dl-subject-custom"></select></div>
+        <div class="form-group"><label>From Date</label><input type="date" id="facts-dl-from"/></div>
+        <div class="form-group"><label>To Date</label><input type="date" id="facts-dl-to"/></div>
+        <button class="btn btn-gold btn-sm" onclick="downloadPDF('facts','custom')">⬇ Download PDF</button>
+      </div>
+    </div>
     </div>
   </div>
   <div class="entries-list" id="entries-facts">
@@ -1768,6 +1786,7 @@ textarea{line-height:1.5!important;}
     <div class="sub-tabs-nav">
       <button class="sub-tab-btn active" onclick="switchSubTab(this,'pyq-daily')">By Date</button>
       <button class="sub-tab-btn" onclick="switchSubTab(this,'pyq-monthly')">By Month</button>
+      <button class="sub-tab-btn" onclick="switchSubTab(this,'pyq-custom')">Custom Range</button>
     </div>
     <div class="sub-tab-panel active" id="pyq-daily">
       <div class="download-controls">
@@ -1782,6 +1801,14 @@ textarea{line-height:1.5!important;}
         <div class="form-group"><label>Month</label><input type="month" id="pyq-dl-month"/></div>
         <button class="btn btn-gold btn-sm" onclick="downloadPDF('pyq','monthly')">⬇ Download PDF</button>
       </div>
+    <div class="sub-tab-panel" id="pyq-custom">
+      <div class="download-controls">
+        <div class="form-group"><label>Subject</label><select id="pyq-dl-subject-custom"></select></div>
+        <div class="form-group"><label>From Date</label><input type="date" id="pyq-dl-from"/></div>
+        <div class="form-group"><label>To Date</label><input type="date" id="pyq-dl-to"/></div>
+        <button class="btn btn-gold btn-sm" onclick="downloadPDF('pyq','custom')">⬇ Download PDF</button>
+      </div>
+    </div>
     </div>
   </div>
   <div class="entries-list">
@@ -1841,6 +1868,7 @@ textarea{line-height:1.5!important;}
     <div class="sub-tabs-nav">
       <button class="sub-tab-btn active" onclick="switchSubTab(this,'swt-daily')">By Date</button>
       <button class="sub-tab-btn" onclick="switchSubTab(this,'swt-monthly')">By Month</button>
+      <button class="sub-tab-btn" onclick="switchSubTab(this,'swt-custom')">Custom Range</button>
     </div>
     <div class="sub-tab-panel active" id="swt-daily">
       <div class="download-controls">
@@ -1855,6 +1883,14 @@ textarea{line-height:1.5!important;}
         <div class="form-group"><label>Month</label><input type="month" id="swt-dl-month"/></div>
         <button class="btn btn-gold btn-sm" onclick="downloadPDF('swt','monthly')">⬇ Download PDF</button>
       </div>
+    <div class="sub-tab-panel" id="swt-custom">
+      <div class="download-controls">
+        <div class="form-group"><label>Subject</label><select id="swt-dl-subject-custom"></select></div>
+        <div class="form-group"><label>From Date</label><input type="date" id="swt-dl-from"/></div>
+        <div class="form-group"><label>To Date</label><input type="date" id="swt-dl-to"/></div>
+        <button class="btn btn-gold btn-sm" onclick="downloadPDF('swt','custom')">⬇ Download PDF</button>
+      </div>
+    </div>
     </div>
   </div>
   <div class="entries-list">
@@ -1921,6 +1957,7 @@ textarea{line-height:1.5!important;}
     <div class="sub-tabs-nav">
       <button class="sub-tab-btn active" onclick="switchSubTab(this,'gt-daily')">By Date</button>
       <button class="sub-tab-btn" onclick="switchSubTab(this,'gt-monthly')">By Month</button>
+      <button class="sub-tab-btn" onclick="switchSubTab(this,'gt-custom')">Custom Range</button>
     </div>
     <div class="sub-tab-panel active" id="gt-daily">
       <div class="download-controls">
@@ -1935,6 +1972,14 @@ textarea{line-height:1.5!important;}
         <div class="form-group"><label>Month</label><input type="month" id="gt-dl-month"/></div>
         <button class="btn btn-gold btn-sm" onclick="downloadPDF('gt','monthly')">⬇ Download PDF</button>
       </div>
+    <div class="sub-tab-panel" id="gt-custom">
+      <div class="download-controls">
+        <div class="form-group"><label>Subject</label><select id="gt-dl-subject-custom"></select></div>
+        <div class="form-group"><label>From Date</label><input type="date" id="gt-dl-from"/></div>
+        <div class="form-group"><label>To Date</label><input type="date" id="gt-dl-to"/></div>
+        <button class="btn btn-gold btn-sm" onclick="downloadPDF('gt','custom')">⬇ Download PDF</button>
+      </div>
+    </div>
     </div>
   </div>
   <div class="entries-list">
@@ -1982,11 +2027,14 @@ textarea{line-height:1.5!important;}
   <div class="utility-card saved-filter-card">
     <div class="saved-filter-row">
       <div class="form-group"><label for="savedSectionSelect">Section</label><select id="savedSectionSelect" onchange="renderSavedHistory()"><option value="notes">Notes</option><option value="facts">Facts Salad</option><option value="pyq">Difficult PYQ</option><option value="swt">SWT Checkpoint</option><option value="gt">GT Mistakes</option></select></div>
-      <div class="form-group"><label for="savedDateSelect">Date</label><input type="date" id="savedDateSelect" onchange="renderSavedHistory()"/></div>
+      <div class="form-group"><label for="savedDateMode">Date Filter</label><select id="savedDateMode" onchange="toggleSavedDateMode()"><option value="daily">By Date</option><option value="custom">Custom Range</option></select></div>
+      <div class="form-group saved-single-date" id="savedSingleDateWrap"><label for="savedDateSelect">Date</label><input type="date" id="savedDateSelect" onchange="renderSavedHistory()"/></div>
+      <div class="form-group saved-range-date" id="savedRangeFromWrap" hidden><label for="savedFromDate">From Date</label><input type="date" id="savedFromDate" onchange="renderSavedHistory()"/></div>
+      <div class="form-group saved-range-date" id="savedRangeToWrap" hidden><label for="savedToDate">To Date</label><input type="date" id="savedToDate" onchange="renderSavedHistory()"/></div>
     </div>
     <div class="saved-results-heading" id="savedResultsHeading">Entries</div>
     <div id="savedHistoryList" class="saved-history-list"><div class="no-entries">Choose a section and date.</div></div>
-    <button class="btn btn-gold saved-pdf-button" id="savedHistoryPdfBtn" type="button" onclick="downloadSavedHistoryPDF()">⬇ Download this date as PDF</button>
+    <button class="btn btn-gold saved-pdf-button" id="savedHistoryPdfBtn" type="button" onclick="downloadSavedHistoryPDF()">⬇ Download selected entries as PDF</button>
   </div>
 </section>
 
@@ -2360,24 +2408,40 @@ function openUtilityPage(page){
   if(page==='saved'){
     const date=document.getElementById('savedDateSelect');
     if(date&&!date.value)date.value=new Date().toISOString().slice(0,10);
-    renderSavedHistory();
+    toggleSavedDateMode();
   }
   window.scrollTo({top:0,behavior:'smooth'});
 }
+function toggleSavedDateMode(){
+  const custom=document.getElementById('savedDateMode')?.value==='custom';
+  const single=document.getElementById('savedSingleDateWrap');
+  const from=document.getElementById('savedRangeFromWrap');
+  const to=document.getElementById('savedRangeToWrap');
+  if(single)single.hidden=custom;
+  if(from)from.hidden=!custom;
+  if(to)to.hidden=!custom;
+  renderSavedHistory();
+}
 function renderSavedHistory(){
   const section=document.getElementById('savedSectionSelect')?.value||'notes';
+  const mode=document.getElementById('savedDateMode')?.value||'daily';
   const date=document.getElementById('savedDateSelect')?.value||'';
+  const from=document.getElementById('savedFromDate')?.value||'';
+  const to=document.getElementById('savedToDate')?.value||'';
   const list=document.getElementById('savedHistoryList');
   const heading=document.getElementById('savedResultsHeading');
   if(!list)return;
-  if(heading)heading.textContent=(SECTION_LABELS[section]||section)+' · '+(date||'Select a date');
-  const entries=(DB[section]||[]).filter(e=>e.date===date).sort((a,b)=>(b.timestamp||'').localeCompare(a.timestamp||''));
-  if(!date){list.innerHTML='<div class="no-entries">Select a date to view entries.</div>';return;}
-  if(!entries.length){list.innerHTML='<div class="no-entries">No entries found for this date.</div>';return;}
+  if(mode==='custom'&&from&&to&&from>to){if(heading)heading.textContent=(SECTION_LABELS[section]||section)+' · Invalid date range';list.innerHTML='<div class="no-entries">From Date must be on or before To Date.</div>';return;}
+  const ready=mode==='daily'?!!date:!!(from&&to);
+  const rangeLabel=mode==='daily'?date:(from&&to?from+' – '+to:'Select a date range');
+  if(heading)heading.textContent=(SECTION_LABELS[section]||section)+' · '+(rangeLabel||'Select a date');
+  if(!ready){list.innerHTML='<div class="no-entries">'+(mode==='daily'?'Select a date to view entries.':'Select both dates to view entries.')+'</div>';return;}
+  const entries=(DB[section]||[]).filter(e=>mode==='daily'?e.date===date:(e.date>=from&&e.date<=to)).sort((x,y)=>(x.date||'').localeCompare(y.date||'')||String(x.timestamp||'').localeCompare(String(y.timestamp||'')));
+  if(!entries.length){list.innerHTML='<div class="no-entries">No entries found for the selected '+(mode==='daily'?'date.':'date range.')+'</div>';return;}
   list.innerHTML=entries.map(e=>{
     const title=section==='notes'?(e.topic||'Note'):(e.question||e.topic||SECTION_LABELS[section]);
     const preview=section==='notes'?e.text:(e.answer||e.correct||'');
-    return '<button class="saved-history-item" type="button" onclick="openSavedEntry(\''+section+'\','+e.id+')"><span class="saved-history-item-title">'+escHtml(title)+'</span><span class="saved-history-item-preview">'+escHtml(preview).slice(0,180)+'</span><span class="saved-history-item-meta">'+escHtml([e.subject,e.displayTime,e.exam,e.year].filter(Boolean).join(' · '))+'</span><span class="saved-history-open">Open ›</span></button>';
+    return '<button class="saved-history-item" type="button" onclick="openSavedEntry(\\''+section+'\\','+e.id+')"><span class="saved-history-item-title">'+escHtml(title)+'</span><span class="saved-history-item-preview">'+escHtml(preview).slice(0,180)+'</span><span class="saved-history-item-meta">'+escHtml([e.subject,e.displayTime,e.exam,e.year].filter(Boolean).join(' · '))+'</span><span class="saved-history-open">Open ›</span></button>';
   }).join('');
 }
 function openSavedEntry(section,id){
@@ -2399,12 +2463,25 @@ function openSavedEntry(section,id){
 function closeSavedEntry(){document.getElementById('entryReaderOverlay').classList.remove('open');}
 function downloadSavedHistoryPDF(){
   const section=document.getElementById('savedSectionSelect').value;
-  const date=document.getElementById('savedDateSelect').value;
-  if(!date){showToast('Please select a date.','error');return;}
-  const dateInput=document.getElementById(section+'-dl-date');
-  const subjectSelect=document.getElementById(section+'-dl-subject-daily');
-  if(!dateInput||!subjectSelect){showToast('PDF controls unavailable for this section.','error');return;}
-  dateInput.value=date;subjectSelect.value='all';downloadPDF(section,'daily');
+  const mode=document.getElementById('savedDateMode')?.value||'daily';
+  const subjectSelect=document.getElementById(section+'-dl-subject-'+(mode==='daily'?'daily':'custom'));
+  if(!subjectSelect){showToast('PDF controls unavailable for this section.','error');return;}
+  subjectSelect.value='all';
+  if(mode==='daily'){
+    const date=document.getElementById('savedDateSelect').value;
+    if(!date){showToast('Please select a date.','error');return;}
+    const input=document.getElementById(section+'-dl-date');
+    if(!input){showToast('PDF controls unavailable for this section.','error');return;}
+    input.value=date;downloadPDF(section,'daily');
+  }else{
+    const from=document.getElementById('savedFromDate').value;
+    const to=document.getElementById('savedToDate').value;
+    if(!from||!to){showToast('Please select both dates.','error');return;}
+    if(from>to){showToast('From Date must be on or before To Date.','error');return;}
+    document.getElementById(section+'-dl-from').value=from;
+    document.getElementById(section+'-dl-to').value=to;
+    downloadPDF(section,'custom');
+  }
 }
 function switchSubTab(btn,panelId){
   const parent=btn.closest('.card');
@@ -2589,27 +2666,34 @@ function preloadImageDims(dataUrl){
   });
 }
 async function downloadPDF(section,mode){
-  const subjectKey=`${section}-dl-subject-${mode==='daily'?'daily':'monthly'}`;
-  const subject=document.getElementById(subjectKey)?.value||'all';
-  let filterDate='',filterMonth='',subtitleExtra='';
+  const suffix=mode==='daily'?'daily':mode==='monthly'?'monthly':'custom';
+  const subject=document.getElementById(section+'-dl-subject-'+suffix)?.value||'all';
+  let filterDate='',filterMonth='',fromDate='',toDate='',subtitleExtra='';
   if(mode==='daily'){
-    filterDate=document.getElementById(`${section}-dl-date`)?.value||'';
+    filterDate=document.getElementById(section+'-dl-date')?.value||'';
     if(!filterDate){showToast('❌ Please select a date.','error');return;}
-    const d=new Date(filterDate);
-    subtitleExtra=d.toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'});
-  } else {
-    filterMonth=document.getElementById(`${section}-dl-month`)?.value||'';
+    subtitleExtra=new Date(filterDate+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'});
+  }else if(mode==='monthly'){
+    filterMonth=document.getElementById(section+'-dl-month')?.value||'';
     if(!filterMonth){showToast('❌ Please select a month.','error');return;}
-    const[y,m]=filterMonth.split('-');
-    const mNames=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-    subtitleExtra=`${mNames[parseInt(m)-1]} ${y}`;
+    const parts=filterMonth.split('-');
+    const names=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    subtitleExtra=names[parseInt(parts[1],10)-1]+' '+parts[0];
+  }else{
+    fromDate=document.getElementById(section+'-dl-from')?.value||'';
+    toDate=document.getElementById(section+'-dl-to')?.value||'';
+    if(!fromDate||!toDate){showToast('❌ Please select both dates.','error');return;}
+    if(fromDate>toDate){showToast('❌ From Date must be on or before To Date.','error');return;}
+    const fmt=v=>new Date(v+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+    subtitleExtra=fmt(fromDate)+' – '+fmt(toDate);
   }
-  let data=DB[section].filter(e=>{
+  let data=(DB[section]||[]).filter(e=>{
     const subMatch=subject==='all'||e.subject===subject;
-    const dateMatch=mode==='daily'?e.date===filterDate:e.month===filterMonth;
+    const dateMatch=mode==='daily'?e.date===filterDate:mode==='monthly'?e.month===filterMonth:(e.date>=fromDate&&e.date<=toDate);
     return subMatch&&dateMatch;
   });
-  if(!data.length){showToast(`❌ No entries found for ${subject==='all'?'all subjects':subject} on ${subtitleExtra}.`,'error');return;}
+  if(mode==='custom')data.sort((x,y)=>(x.date||'').localeCompare(y.date||'')||String(x.timestamp||'').localeCompare(String(y.timestamp||'')));
+  if(!data.length){showToast('❌ No entries found for '+(subject==='all'?'all subjects':subject)+' in '+subtitleExtra+'.','error');return;}
   showToast('⏳ Generating PDF...');
   const dimMap={};
   await Promise.all(data.filter(e=>e.image).map(e=>preloadImageDims(e.image).then(dims=>{dimMap[e.id]=dims;})));
