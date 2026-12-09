@@ -1648,6 +1648,14 @@ textarea{line-height:1.5!important;}
 </div>
 
 <main class="main">
+<div id="driveHomePrompt" class="advice-banner" hidden>
+  <div class="advice-icon">☁️</div>
+  <div class="advice-body">
+    <div class="advice-title">Back up your 20th Notebook</div>
+    <div class="advice-text">Connect your Google Drive to keep a backup of your study data. Your notes remain stored locally on this device.</div>
+    <div style="margin-top:10px"><button class="btn btn-gold" type="button" onclick="connectGoogleDrive()">Connect Google Drive</button></div>
+  </div>
+</div>
 
 <!-- TAB 1: NOTES -->
 <div class="tab-panel active" id="panel-notes">
@@ -3149,6 +3157,7 @@ function setDriveStatus(message,state='idle'){
 function renderDriveConnection(){
  const c=document.getElementById('driveConnectActions'),a=document.getElementById('driveConnectedActions');
  if(c)c.hidden=googleDriveBrokerConnected;if(a)a.hidden=!googleDriveBrokerConnected;
+ const prompt=document.getElementById('driveHomePrompt');if(prompt)prompt.hidden=googleDriveBrokerConnected;
 }
 async function ensureBrokerAccessToken(force=false){
  if(!force&&googleDriveAccessToken&&googleDriveTokenExpiry>Date.now()+30000)return googleDriveAccessToken;
