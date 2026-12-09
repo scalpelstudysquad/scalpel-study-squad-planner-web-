@@ -844,6 +844,45 @@ input::placeholder,textarea::placeholder{color:#99948a!important;}
   .tab-btn{font-size:10px;padding:12px 9px;}
 }
 
+
+/* ============================================================
+   PRE-TIP — ZEBRA-INSPIRED EDITORIAL PANEL
+   Styling only: original tip text and behavior remain unchanged.
+============================================================ */
+.advice-banner{
+  display:flex;align-items:flex-start;gap:14px;
+  background:#f4e6a8;color:#20232d;
+  border:2px solid #20232d;border-left:7px solid #b63832;
+  border-radius:3px;padding:16px 18px;margin-bottom:20px;
+  box-shadow:4px 4px 0 rgba(32,35,45,.16);
+}
+.advice-icon{
+  display:flex;align-items:center;justify-content:center;
+  flex:0 0 34px;width:34px;height:34px;
+  background:#b63832;color:#fffdf7;
+  border:2px solid #20232d;border-radius:2px;
+  font-size:19px;line-height:1;box-shadow:2px 2px 0 #20232d;
+}
+.advice-title{
+  display:inline-block;color:#b63832;
+  font-family:'Barlow Condensed','Inter',sans-serif;
+  font-size:17px;font-weight:800;letter-spacing:.35px;
+  text-transform:uppercase;margin:0 0 5px;
+}
+.advice-text{color:#20232d;font-family:'Inter',sans-serif;font-size:13px;line-height:1.65;}
+.advice-text strong{color:#982d29;font-weight:800;}
+[data-theme="dark"] .advice-banner{
+  background:#3b3322;color:#f5f1e6;border-color:#e9e2d3;
+  border-left-color:#e16a5d;box-shadow:4px 4px 0 rgba(0,0,0,.3);
+}
+[data-theme="dark"] .advice-icon{
+  background:#e16a5d;color:#171817;border-color:#e9e2d3;
+  box-shadow:2px 2px 0 #e9e2d3;
+}
+[data-theme="dark"] .advice-title{color:#ff9a8f;}
+[data-theme="dark"] .advice-text{color:#f5f1e6;}
+[data-theme="dark"] .advice-text strong{color:#ff9a8f;}
+
 </style>
 </head>
 <body>
