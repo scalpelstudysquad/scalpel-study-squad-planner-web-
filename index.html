@@ -609,8 +609,7 @@ async function initialiseGoogleDriveConnection(){
   try{
     const token=await ensureBrokerAccessToken(true);
     if(token){
-      setDriveStatus('Connected. Checking your latest backup…','syncing');
-      await syncGoogleDriveNow();
+      setDriveStatus('Connected. Choose Sync now to back up this device, or Restore from Drive to retrieve an existing backup.','connected');
     }else{
       setDriveStatus(auth==='error'?'Google authorization was not completed. You can try connecting again.':'Not connected. Your data remains on this device.','idle');
     }
@@ -686,8 +685,9 @@ async function uploadGoogleDriveBackup(){
   googleDriveLastSync=Date.now();
   return payload;
 }
-async function syncGoogleDriveNow(){
+async function syncGoogleDriveNow(manual=true){
   if(googleDriveSyncBusy)return;
+  if(manual)localStorage.setItem('sss_drive_auto_sync_enabled','1');
   if(!navigator.onLine){setDriveStatus('Offline. Your local data is safe; Drive sync will resume when you are online.','error');return;}
   googleDriveSyncBusy=true;
   try{
@@ -703,7 +703,7 @@ async function syncGoogleDriveNow(){
 }
 function scheduleGoogleDriveSync(){
   clearTimeout(googleDriveSyncTimer);
-  if(!googleDriveBrokerConnected)return;
+  if(!googleDriveBrokerConnected||localStorage.getItem('sss_drive_auto_sync_enabled')!=='1')return;
   if(!navigator.onLine){setDriveStatus('Offline. Your local data is safe; sync will resume when online.','error');return;}
   googleDriveSyncTimer=setTimeout(()=>syncGoogleDriveNow(),1800);
 }
@@ -755,15 +755,16 @@ async function disconnectGoogleDrive(){
     });
     if(!response.ok)throw new Error('Could not remove the saved Google Drive connection.');
     googleDriveAccessToken=null;googleDriveTokenExpiry=0;googleDriveBrokerConnected=false;
+    localStorage.removeItem('sss_drive_auto_sync_enabled');
     clearTimeout(googleDriveSyncTimer);renderDriveConnection();
     setDriveStatus('Disconnected. Your local data is unchanged.','idle');
   }catch(error){setDriveStatus('Disconnect failed: '+error.message,'error');}
 }
 document.addEventListener('visibilitychange',()=>{
-  if(!document.hidden&&googleDriveBrokerConnected&&navigator.onLine&&Date.now()-googleDriveLastSync>300000)scheduleGoogleDriveSync();
+  if(!document.hidden&&googleDriveBrokerConnected&&localStorage.getItem('sss_drive_auto_sync_enabled')==='1'&&navigator.onLine&&Date.now()-googleDriveLastSync>300000)scheduleGoogleDriveSync();
 });
 window.addEventListener('online',()=>{
-  if(googleDriveBrokerConnected)scheduleGoogleDriveSync();
+  if(googleDriveBrokerConnected&&localStorage.getItem('sss_drive_auto_sync_enabled')==='1')scheduleGoogleDriveSync();
 });
 window.addEventListener('offline',()=>{
   if(googleDriveBrokerConnected)setDriveStatus('Offline. Your local data is safe; sync will resume when online.','error');
