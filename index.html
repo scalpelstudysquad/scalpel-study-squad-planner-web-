@@ -2847,7 +2847,14 @@ async function downloadPDF(section,mode,outputMode='download'){
   showToast('⏳ Generating PDF...');
   const dimMap={};
   await Promise.all(data.filter(e=>e.image).map(e=>preloadImageDims(e.image).then(dims=>{dimMap[e.id]=dims;})));
-  loadLogoBase64(logo=>generateJsPDF(section,subject,subtitleExtra,mode,data,logo,dimMap,outputMode));
+  // The approved PDF header is drawn with vector artwork; it does not need a remote logo image.
+  // Generate directly after image dimensions are ready so a failed logo request cannot stall export.
+  try{
+    generateJsPDF(section,subject,subtitleExtra,mode,data,null,dimMap,outputMode);
+  }catch(error){
+    console.error('PDF generation failed:',error);
+    showToast('PDF generation failed: '+(error?.message||String(error)),'error');
+  }
 }
 function generateJsPDF(section,subject,subtitleExtra,mode,data,logo,dimMap,outputMode='download'){
   const{jsPDF}=window.jspdf;
