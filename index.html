@@ -2936,10 +2936,24 @@ function generateJsPDF(section,subject,subtitleExtra,mode,data,logo,dimMap,outpu
     doc.setDrawColor(...C.divider);doc.setLineWidth(0.3);doc.line(M,PH-10,PW-M,PH-10);
   }
   const safeSubject=(subject==='all'?'AllSubjects':subject).replace(/\s/g,'');
-  const safeDate=subtitleExtra.replace(/[\s,]/g,'_');
+  let filenameDate=subtitleExtra;
+  if(mode==='daily')filenameDate=document.getElementById(section+'-dl-date')?.value||subtitleExtra;
+  else if(mode==='monthly'){
+    const value=document.getElementById(section+'-dl-month')?.value||'';
+    if(value){
+      const parts=value.split('-');
+      const monthNames=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      filenameDate=monthNames[Number(parts[1])-1]+' '+parts[0];
+    }
+  }else{
+    const from=document.getElementById(section+'-dl-from')?.value||'';
+    const to=document.getElementById(section+'-dl-to')?.value||'';
+    if(from&&to)filenameDate=from+' to '+to;
+  }
+  const safeDate=filenameDate.replace(/[\\s,]+/g,'_').replace(/[–—]/g,'to');
   const filename=subject==='all'
-    ? `AllSubjects_${safeDate}.pdf`
-    : `${subject} ${safeDate}.pdf`;
+    ? `AllSubjects ${safeDate}.pdf`
+    : `${subject} ${filenameDate}.pdf`;
   if(outputMode==='upload'){
     uploadGeneratedPdfToDrive(section,subject,filename,doc.output('blob'));
   }else{
