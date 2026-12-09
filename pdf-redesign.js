@@ -114,7 +114,21 @@ function build(){let all=[];entries.forEach((e,i)=>all.push(...renderEntry(e,i))
     const doc=new jsPDF({unit:'mm',format:'a4',orientation:'portrait',compress:true});
     const pages=[...root.querySelectorAll('.page')];
     for(let i=0;i<pages.length;i++){
-      const canvas=await html2canvas(pages[i],{scale:2,useCORS:true,allowTaint:false,backgroundColor:'#fffaf0',logging:false});
+      const canvas=await html2canvas(pages[i],{
+        scale:2,useCORS:true,allowTaint:false,backgroundColor:'#fffaf0',logging:false,
+        onclone:clonedDoc=>{
+          // The live render root stays off-screen and hidden. Reveal and move
+          // only the html2canvas clone into the viewport so it can be painted.
+          const clonedRoot=clonedDoc.getElementById('sss-pdf-render-root');
+          if(clonedRoot){
+            clonedRoot.style.position='fixed';
+            clonedRoot.style.left='0';
+            clonedRoot.style.top='0';
+            clonedRoot.style.zIndex='2147483000';
+            clonedRoot.style.visibility='visible';
+          }
+        }
+      });
       const image=canvas.toDataURL('image/jpeg',0.94);
       if(i)doc.addPage('a4','portrait');
       doc.addImage(image,'JPEG',0,0,210,297,undefined,'FAST');
