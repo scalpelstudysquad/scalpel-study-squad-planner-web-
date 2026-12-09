@@ -3184,25 +3184,35 @@ async function findGoogleDriveBackup(folderId){
   const result=await driveApi('files?q='+q+'&spaces=drive&fields=files(id,name,mimeType,modifiedTime)&pageSize=20');
   return result.files&&result.files.length?result.files[0]:null;
 }
+async function uploadDriveMedia(fileId,json){
+  const response=await fetch('https://www.googleapis.com/upload/drive/v3/files/'+encodeURIComponent(fileId)+'?uploadType=media',{
+    method:'PATCH',
+    headers:{Authorization:'Bearer '+googleDriveAccessToken,'Content-Type':'application/json'},
+    body:json
+  });
+  if(!response.ok){
+    let detail='HTTP '+response.status;
+    try{const body=await response.json();detail=body.error?.message||detail;}catch(e){}
+    if(response.status===401){googleDriveAccessToken=null;googleDriveTokenExpiry=0;renderDriveConnection();}
+    throw new Error(detail);
+  }
+  return response.json();
+}
 async function uploadGoogleDriveBackup(){
   const payload=createBackupPayload();
   payload.cloudBackup={schema:1,deviceUpdatedAt:new Date().toISOString()};
   const json=JSON.stringify(payload);
   const folderId=await ensureGoogleDriveFolder();
   const existing=await findGoogleDriveBackup(folderId);
-  if(existing){
-    await driveApi('files/'+existing.id+'?uploadType=media',{
-      method:'PATCH',headers:{'Content-Type':'application/json'},body:json
-    });
-  }else{
+  let fileId=existing&&existing.id;
+  if(!fileId){
     const created=await driveApi('files?fields=id',{
       method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({name:GOOGLE_DRIVE_BACKUP_FILE,mimeType:'application/json',parents:[folderId]})
     });
-    await driveApi('files/'+created.id+'?uploadType=media',{
-      method:'PATCH',headers:{'Content-Type':'application/json'},body:json
-    });
+    fileId=created.id;
   }
+  await uploadDriveMedia(fileId,json);
   googleDriveLastSync=Date.now();
   return payload;
 }
