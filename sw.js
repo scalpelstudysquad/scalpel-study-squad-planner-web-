@@ -9,7 +9,7 @@
    ✅ localStorage/IndexedDB never touched
 ============================================================ */
 
-const CACHE_VERSION  = 'sss-v7';;
+const CACHE_VERSION  = 'sss-v8';;;
 const STATIC_CACHE   = CACHE_VERSION + '-static';
 const DYNAMIC_CACHE  = CACHE_VERSION + '-dynamic';
 
