@@ -15,7 +15,9 @@
  */
 const ALLOWED_RETURN_ORIGINS = new Set([
   "https://scalpelstudysquad.github.io",
-  "https://localhost"
+  "https://localhost",
+  "capacitor://localhost",
+  "http://localhost"
 ]);
 const ALLOWED_WEB_RETURN = "https://scalpelstudysquad.github.io/scalpel-study-squad-planner-web-/";
 const ALLOWED_ANDROID_RETURN = "20thnotebook://oauth-callback";
@@ -164,15 +166,15 @@ async function handle(request, env) {
     }
   }
   if (url.pathname === "/api/access-token" && request.method === "POST") {
-    if (!origin) return json({ error: "Origin not allowed." }, 403);
+    if (!origin && request.headers.get("Origin") !== null) return json({ error: "Origin not allowed." }, 403);
     const body = await request.json().catch(() => ({}));
     if (!validDeviceId(body.device)) return json({ error: "Invalid device." }, 400, origin);
     try {
       const token = await refreshAccessToken(body.device, env);
-      if (!token) return json({ connected: false }, 200, origin);
-      return json({ connected: true, access_token: token.access_token, expires_in: token.expires_in }, 200, origin);
+      if (!token) return json({ connected: false }, 200, origin || "*");
+      return json({ connected: true, access_token: token.access_token, expires_in: token.expires_in }, 200, origin || "*");
     } catch (err) {
-      return json({ error: err.message }, 401, origin);
+      return json({ error: err.message }, 401, origin || "*");
     }
   }
   if (url.pathname === "/api/disconnect" && request.method === "POST") {
@@ -180,7 +182,7 @@ async function handle(request, env) {
     const body = await request.json().catch(() => ({}));
     if (!validDeviceId(body.device)) return json({ error: "Invalid device." }, 400, origin);
     await env.TOKENS.delete("refresh:" + body.device);
-    return json({ connected: false }, 200, origin);
+    return json({ connected: false }, 200, origin || "*");
   }
   return json({ error: "Not found." }, 404, origin || "*");
 }
