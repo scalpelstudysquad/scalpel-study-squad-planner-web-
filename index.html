@@ -2252,19 +2252,21 @@ const LOGO_URL = 'https://raw.githubusercontent.com/scalpelstudysquad/scalpel-st
   }
   let charIdx=0;
   function flyToHeader(){
-    const targetLogo=document.getElementById('logoImg');
-    if(!splash||!group||!targetLogo){if(splash)splash.style.display='none';return;}
-    const g=group.getBoundingClientRect(),t=targetLogo.getBoundingClientRect();
+    const targetBrand=document.querySelector('.header-brand');
+    if(!splash||!group||!targetBrand){if(splash)splash.style.display='none';return;}
+    const g=group.getBoundingClientRect();
+    const t=targetBrand.getBoundingClientRect();
     const dx=(t.left+t.width/2)-(g.left+g.width/2);
     const dy=(t.top+t.height/2)-(g.top+g.height/2);
-    const splashSize=window.innerWidth<=380?80:window.innerWidth<=599?100:130;
-    const headerSize=window.innerWidth<=380?44:window.innerWidth<=599?52:84;
-    group.style.transition='transform .72s cubic-bezier(.2,.7,.2,1),opacity .42s ease .22s';
-    group.style.transform='translate('+dx+'px,'+dy+'px) scale('+(headerSize/splashSize)+')';
-    group.style.opacity='0';
-    splash.style.transition='background-color .78s ease';
+    const splashLogoSize=window.innerWidth<=380?80:window.innerWidth<=599?100:130;
+    const headerLogoSize=window.innerWidth<=380?44:window.innerWidth<=599?52:84;
+    const scale=headerLogoSize/splashLogoSize;
+    group.style.transition='transform 1.05s cubic-bezier(.18,.72,.22,1)';
+    group.style.transform='translate('+dx+'px,'+dy+'px) scale('+scale+')';
+    group.style.opacity='1';
+    splash.style.transition='background-color 1.05s ease';
     splash.style.backgroundColor='transparent';
-    setTimeout(()=>{splash.style.display='none';},820);
+    setTimeout(()=>{splash.style.display='none';},1080);
   }
   function typeLetter(){
     if(charIdx<FULL_NAME.length){
@@ -2272,7 +2274,7 @@ const LOGO_URL = 'https://raw.githubusercontent.com/scalpelstudysquad/scalpel-st
       setTimeout(typeLetter,charIdx===1?85:48);
     }else{
       subtitle.classList.add('show');
-      setTimeout(flyToHeader,480);
+      setTimeout(flyToHeader,760);
     }
   }
   setTimeout(()=>{nameEl.classList.add('typing');typeLetter();},900);
