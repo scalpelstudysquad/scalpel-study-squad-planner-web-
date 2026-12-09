@@ -1477,6 +1477,14 @@ textarea{line-height:1.5!important;}
  .bottom-tabs .tab-btn small{font-size:13px;}
 }
 
+
+.sss-header-tools{align-self:center!important;padding-top:0!important;justify-content:center!important;}
+.sss-header-tools .theme-emoji-btn{display:flex!important;align-items:center!important;justify-content:center!important;line-height:1!important;font-size:25px!important;}
+.drawer-heading{color:#B63832!important;font-size:22px!important;letter-spacing:2px!important;}
+.drawer-link{font-size:15px!important;font-weight:700!important;letter-spacing:.15px!important;padding:15px 13px!important;}
+.drawer-link>span:first-child{font-size:20px!important;}
+.drawer-footnote{color:#A85A52!important;font-size:10px!important;font-weight:600!important;letter-spacing:.35px!important;line-height:1.5!important;border-top:1px solid var(--border-light)!important;padding:13px 6px 4px!important;}
+[data-theme="dark"] .drawer-footnote{color:#C47A70!important;}
 </style>
 </head>
 <body>
@@ -1531,7 +1539,7 @@ textarea{line-height:1.5!important;}
     <div class="advice-body">
       <div class="advice-title">Pro Tip — Organised Study</div>
       <div class="advice-text"><strong>Study a specific subject and specific topics</strong> and add notes on them in one session to get an organised PDF.</div>
-      <div class="device-storage-note">⚠ Data is saved only on this device. Your entries are not uploaded to a server.</div>
+      
     </div>
   </div>
   <div class="card">
@@ -1663,7 +1671,7 @@ textarea{line-height:1.5!important;}
 
 <!-- TAB 3: DIFFICULT PYQ -->
 <div class="tab-panel" id="panel-pyq">
-  <div class="card">
+  <div class="advice-banner"><div class="advice-icon">💡</div><div class="advice-body"><div class="advice-title">Pro Tip — Organised Study</div><div class="advice-text"><strong>Record each subject and topic consistently.</strong> Add clear questions, answers and explanations so your revision entries stay organised and useful.</div></div></div><div class="card">
     <div class="card-title">🎯 Add Difficult PYQ</div>
     <form id="form-pyq" onsubmit="return false;">
       <div class="form-row">
@@ -1748,7 +1756,7 @@ textarea{line-height:1.5!important;}
 
 <!-- TAB 4: SWT CHECKPOINT -->
 <div class="tab-panel" id="panel-swt">
-  <div class="card">
+  <div class="advice-banner"><div class="advice-icon">💡</div><div class="advice-body"><div class="advice-title">Pro Tip — Organised Study</div><div class="advice-text"><strong>Record each subject and topic consistently.</strong> Add clear questions, answers and explanations so your revision entries stay organised and useful.</div></div></div><div class="card">
     <div class="card-title">🔁 Add SWT Checkpoint</div>
     <form id="form-swt" onsubmit="return false;">
       <div class="form-row">
@@ -1821,7 +1829,7 @@ textarea{line-height:1.5!important;}
 
 <!-- TAB 5: GT MISTAKES -->
 <div class="tab-panel" id="panel-gt">
-  <div class="card">
+  <div class="advice-banner"><div class="advice-icon">💡</div><div class="advice-body"><div class="advice-title">Pro Tip — Organised Study</div><div class="advice-text"><strong>Record each subject and topic consistently.</strong> Add clear questions, answers and explanations so your revision entries stay organised and useful.</div></div></div><div class="card">
     <div class="card-title">⚡ Add GT Mistake</div>
     <form id="form-gt" onsubmit="return false;">
       <div class="form-row">
@@ -1905,12 +1913,12 @@ textarea{line-height:1.5!important;}
 <!-- APP DRAWER -->
 <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeSideMenu()"></div>
 <aside class="side-drawer" id="sideDrawer" aria-label="Main menu" aria-hidden="true">
-  <div class="drawer-heading"><span>SCALPEL STUDY SQUAD</span><button type="button" onclick="closeSideMenu()" aria-label="Close menu">×</button></div>
+  <div class="drawer-heading"><span>MENU</span><button type="button" onclick="closeSideMenu()" aria-label="Close menu">×</button></div>
   <button class="drawer-link" onclick="openUtilityPage('profile')"><span>👤</span> Profile settings <span class="drawer-arrow">›</span></button>
   <button class="drawer-link" onclick="openUtilityPage('saved')"><span>📚</span> Saved Notes <span class="drawer-arrow">›</span></button>
   <button class="drawer-link" onclick="openUtilityPage('data')"><span>🗄️</span> Data <span class="drawer-arrow">›</span></button>
   <button class="drawer-link" onclick="openUtilityPage('install')"><span>📲</span> Install app <span class="drawer-arrow">›</span></button>
-  <div class="drawer-footnote">Private by design · Stored on this device</div>
+  <div class="drawer-footnote">DATA IS SAVED ONLY ON THIS DEVICE</div>
 </aside>
 
 <!-- SECONDARY PAGES -->
@@ -2175,7 +2183,7 @@ themeToggle.textContent = currentTheme === 'dark' ? '☼' : '☾';
 themeToggle.addEventListener('click', () => {
   currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
   html.setAttribute('data-theme', currentTheme);
-  themeToggle.textContent = currentTheme === 'dark' ? '🌙' : '☀️';
+  themeToggle.textContent = currentTheme === 'dark' ? '☼' : '☾';
   localStorage.setItem('sss_theme', currentTheme);
   setTimeout(syncTabsTop, 350);
 });
