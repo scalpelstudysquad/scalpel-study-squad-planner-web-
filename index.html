@@ -17,8 +17,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
-<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
 <style>
 /* ============================================================
@@ -146,16 +145,10 @@ body::before{
 #splashScreen{
   position:fixed;inset:0;
   z-index:99999;
-  /* CSS-only failsafe: reveal the app even if a startup script is delayed or fails. */
-  animation:splashFailsafe .2s ease 5.5s forwards;
   background:#0D2137; /* exact same as --header-bg */
   display:flex;flex-direction:column;
   align-items:center;justify-content:center;
   /* background fades separately via JS inline style */
-}
-
-@keyframes splashFailsafe{
-  to{opacity:0;visibility:hidden;pointer-events:none;}
 }
 
 /* The group that animates as one unit */
@@ -1490,15 +1483,6 @@ textarea{line-height:1.5!important;}
 .saved-pdf-button{margin-top:14px;}
 .data-info-card{background:var(--bg-primary);font-size:12px;line-height:1.5;}
 .backup-card{margin-top:14px;background:var(--bg-primary);}
-.drive-backup-card{margin-top:14px;}
-.drive-status{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;line-height:1.5;color:var(--text-secondary);}
-.drive-status-dot{width:9px;height:9px;border-radius:50%;background:#9E9E9E;flex:0 0 9px;}
-.drive-status[data-state="connected"] .drive-status-dot{background:#2E7D32;}
-.drive-status[data-state="syncing"] .drive-status-dot{background:#E6A23C;}
-.drive-status[data-state="error"] .drive-status-dot{background:#C62828;}
-.drive-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px;}
-.drive-actions[hidden]{display:none!important;}
-
 .backup-card-heading{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
 .backup-card-icon{font-size:27px;flex-shrink:0;}
 .backup-card-heading h2{margin:0;color:var(--text-primary);font-size:19px;}
@@ -1654,14 +1638,6 @@ textarea{line-height:1.5!important;}
 </div>
 
 <main class="main">
-<div id="driveHomePrompt" class="advice-banner" hidden>
-  <div class="advice-icon">☁️</div>
-  <div class="advice-body">
-    <div class="advice-title">Back up your 20th Notebook</div>
-    <div class="advice-text">Connect your Google Drive to keep a backup of your study data. Your notes remain stored locally on this device.</div>
-    <div style="margin-top:10px"><button class="btn btn-gold" type="button" onclick="connectGoogleDrive()">Connect Google Drive</button></div>
-  </div>
-</div>
 
 <!-- TAB 1: NOTES -->
 <div class="tab-panel active" id="panel-notes">
@@ -1715,7 +1691,6 @@ textarea{line-height:1.5!important;}
         <div class="form-group"><label>Subject</label><select id="notes-dl-subject-daily"></select></div>
         <div class="form-group"><label>Date</label><input type="date" id="notes-dl-date"/></div>
         <button class="btn btn-gold btn-sm" onclick="downloadPDF('notes','daily')">⬇ Download PDF</button>
-        <button class="btn btn-outline btn-sm" onclick="downloadPDF('notes','daily','upload')">☁ Generate &amp; Upload</button>
       </div>
     </div>
     <div class="sub-tab-panel" id="notes-monthly">
@@ -1723,7 +1698,6 @@ textarea{line-height:1.5!important;}
         <div class="form-group"><label>Subject</label><select id="notes-dl-subject-monthly"></select></div>
         <div class="form-group"><label>Month</label><input type="month" id="notes-dl-month"/></div>
         <button class="btn btn-gold btn-sm" onclick="downloadPDF('notes','monthly')">⬇ Download PDF</button>
-        <button class="btn btn-outline btn-sm" onclick="downloadPDF('notes','monthly','upload')">☁ Generate &amp; Upload</button>
       </div>
     </div>
     <div class="sub-tab-panel" id="notes-custom">
@@ -1732,7 +1706,6 @@ textarea{line-height:1.5!important;}
         <div class="form-group"><label>From Date</label><input type="date" id="notes-dl-from"/></div>
         <div class="form-group"><label>To Date</label><input type="date" id="notes-dl-to"/></div>
         <button class="btn btn-gold btn-sm" onclick="downloadPDF('notes','custom')">⬇ Download PDF</button>
-        <button class="btn btn-outline btn-sm" onclick="downloadPDF('notes','custom','upload')">☁ Generate &amp; Upload</button>
       </div>
     </div>
   </div>
@@ -1797,7 +1770,6 @@ textarea{line-height:1.5!important;}
         <div class="form-group"><label>Subject</label><select id="facts-dl-subject-daily"></select></div>
         <div class="form-group"><label>Date</label><input type="date" id="facts-dl-date"/></div>
         <button class="btn btn-gold btn-sm" onclick="downloadPDF('facts','daily')">⬇ Download PDF</button>
-        <button class="btn btn-outline btn-sm" onclick="downloadPDF('facts','daily','upload')">☁ Generate &amp; Upload</button>
       </div>
     </div>
     <div class="sub-tab-panel" id="facts-monthly">
@@ -1805,7 +1777,6 @@ textarea{line-height:1.5!important;}
         <div class="form-group"><label>Subject</label><select id="facts-dl-subject-monthly"></select></div>
         <div class="form-group"><label>Month</label><input type="month" id="facts-dl-month"/></div>
         <button class="btn btn-gold btn-sm" onclick="downloadPDF('facts','monthly')">⬇ Download PDF</button>
-        <button class="btn btn-outline btn-sm" onclick="downloadPDF('facts','monthly','upload')">☁ Generate &amp; Upload</button>
       </div>
     </div>
     <div class="sub-tab-panel" id="facts-custom">
@@ -1814,7 +1785,6 @@ textarea{line-height:1.5!important;}
         <div class="form-group"><label>From Date</label><input type="date" id="facts-dl-from"/></div>
         <div class="form-group"><label>To Date</label><input type="date" id="facts-dl-to"/></div>
         <button class="btn btn-gold btn-sm" onclick="downloadPDF('facts','custom')">⬇ Download PDF</button>
-        <button class="btn btn-outline btn-sm" onclick="downloadPDF('facts','custom','upload')">☁ Generate &amp; Upload</button>
       </div>
     </div>
   </div>
@@ -1894,7 +1864,6 @@ textarea{line-height:1.5!important;}
         <div class="form-group"><label>Subject</label><select id="pyq-dl-subject-daily"></select></div>
         <div class="form-group"><label>Date</label><input type="date" id="pyq-dl-date"/></div>
         <button class="btn btn-gold btn-sm" onclick="downloadPDF('pyq','daily')">⬇ Download PDF</button>
-        <button class="btn btn-outline btn-sm" onclick="downloadPDF('pyq','daily','upload')">☁ Generate &amp; Upload</button>
       </div>
     </div>
     <div class="sub-tab-panel" id="pyq-monthly">
@@ -1902,7 +1871,6 @@ textarea{line-height:1.5!important;}
         <div class="form-group"><label>Subject</label><select id="pyq-dl-subject-monthly"></select></div>
         <div class="form-group"><label>Month</label><input type="month" id="pyq-dl-month"/></div>
         <button class="btn btn-gold btn-sm" onclick="downloadPDF('pyq','monthly')">⬇ Download PDF</button>
-        <button class="btn btn-outline btn-sm" onclick="downloadPDF('pyq','monthly','upload')">☁ Generate &amp; Upload</button>
       </div>
     </div>
     <div class="sub-tab-panel" id="pyq-custom">
@@ -1911,7 +1879,6 @@ textarea{line-height:1.5!important;}
         <div class="form-group"><label>From Date</label><input type="date" id="pyq-dl-from"/></div>
         <div class="form-group"><label>To Date</label><input type="date" id="pyq-dl-to"/></div>
         <button class="btn btn-gold btn-sm" onclick="downloadPDF('pyq','custom')">⬇ Download PDF</button>
-        <button class="btn btn-outline btn-sm" onclick="downloadPDF('pyq','custom','upload')">☁ Generate &amp; Upload</button>
       </div>
     </div>
   </div>
@@ -1979,7 +1946,6 @@ textarea{line-height:1.5!important;}
         <div class="form-group"><label>Subject</label><select id="swt-dl-subject-daily"></select></div>
         <div class="form-group"><label>Date</label><input type="date" id="swt-dl-date"/></div>
         <button class="btn btn-gold btn-sm" onclick="downloadPDF('swt','daily')">⬇ Download PDF</button>
-        <button class="btn btn-outline btn-sm" onclick="downloadPDF('swt','daily','upload')">☁ Generate &amp; Upload</button>
       </div>
     </div>
     <div class="sub-tab-panel" id="swt-monthly">
@@ -1987,7 +1953,6 @@ textarea{line-height:1.5!important;}
         <div class="form-group"><label>Subject</label><select id="swt-dl-subject-monthly"></select></div>
         <div class="form-group"><label>Month</label><input type="month" id="swt-dl-month"/></div>
         <button class="btn btn-gold btn-sm" onclick="downloadPDF('swt','monthly')">⬇ Download PDF</button>
-        <button class="btn btn-outline btn-sm" onclick="downloadPDF('swt','monthly','upload')">☁ Generate &amp; Upload</button>
       </div>
     </div>
     <div class="sub-tab-panel" id="swt-custom">
@@ -1996,7 +1961,6 @@ textarea{line-height:1.5!important;}
         <div class="form-group"><label>From Date</label><input type="date" id="swt-dl-from"/></div>
         <div class="form-group"><label>To Date</label><input type="date" id="swt-dl-to"/></div>
         <button class="btn btn-gold btn-sm" onclick="downloadPDF('swt','custom')">⬇ Download PDF</button>
-        <button class="btn btn-outline btn-sm" onclick="downloadPDF('swt','custom','upload')">☁ Generate &amp; Upload</button>
       </div>
     </div>
   </div>
@@ -2071,7 +2035,6 @@ textarea{line-height:1.5!important;}
         <div class="form-group"><label>Subject</label><select id="gt-dl-subject-daily"></select></div>
         <div class="form-group"><label>Date</label><input type="date" id="gt-dl-date"/></div>
         <button class="btn btn-gold btn-sm" onclick="downloadPDF('gt','daily')">⬇ Download PDF</button>
-        <button class="btn btn-outline btn-sm" onclick="downloadPDF('gt','daily','upload')">☁ Generate &amp; Upload</button>
       </div>
     </div>
     <div class="sub-tab-panel" id="gt-monthly">
@@ -2079,7 +2042,6 @@ textarea{line-height:1.5!important;}
         <div class="form-group"><label>Subject</label><select id="gt-dl-subject-monthly"></select></div>
         <div class="form-group"><label>Month</label><input type="month" id="gt-dl-month"/></div>
         <button class="btn btn-gold btn-sm" onclick="downloadPDF('gt','monthly')">⬇ Download PDF</button>
-        <button class="btn btn-outline btn-sm" onclick="downloadPDF('gt','monthly','upload')">☁ Generate &amp; Upload</button>
       </div>
     </div>
     <div class="sub-tab-panel" id="gt-custom">
@@ -2088,7 +2050,6 @@ textarea{line-height:1.5!important;}
         <div class="form-group"><label>From Date</label><input type="date" id="gt-dl-from"/></div>
         <div class="form-group"><label>To Date</label><input type="date" id="gt-dl-to"/></div>
         <button class="btn btn-gold btn-sm" onclick="downloadPDF('gt','custom')">⬇ Download PDF</button>
-        <button class="btn btn-outline btn-sm" onclick="downloadPDF('gt','custom','upload')">☁ Generate &amp; Upload</button>
       </div>
     </div>
   </div>
@@ -2153,19 +2114,6 @@ textarea{line-height:1.5!important;}
   <div class="utility-page-heading"><button class="back-button" onclick="goHomeNotes()">←</button><div><h1>Data</h1><p>Manage information stored on this device.</p></div></div>
   <div class="utility-card data-info-card"><strong>Local storage</strong><p>Your notes, facts, questions and checkpoints are stored in this browser on this device.</p></div>
 
-  <div class="utility-card backup-card drive-backup-card">
-    <div class="backup-card-heading"><span class="backup-card-icon" aria-hidden="true">☁️</span><div><h2>Google Drive Backup</h2><p>Keep an encrypted-in-transit copy of your study data in your own Google Drive. Local data remains primary.</p></div></div>
-    <div class="backup-actions" id="driveConnectActions">
-      <button class="btn btn-gold" type="button" onclick="connectGoogleDrive()">Connect Google Drive</button>
-    </div>
-    <div class="drive-status" id="driveBackupStatus" data-state="idle" role="status" aria-live="polite"><span class="drive-status-dot"></span><span id="driveBackupStatusText">Not connected. Your data remains only on this device.</span></div>
-    <div class="drive-actions" id="driveConnectedActions" hidden>
-      <button class="btn btn-gold" type="button" onclick="syncGoogleDriveNow()">Sync now</button>
-      <button class="btn btn-outline" type="button" onclick="restoreGoogleDriveBackup()">Restore from Drive</button>
-      <button class="btn btn-outline btn-sm" type="button" onclick="disconnectGoogleDrive()">Disconnect</button>
-    </div>
-    <div class="backup-help">Uses Google Drive access limited to files created by 20th Notebook. Your connection is saved securely for this device. Automatic uploads run while this website is open and online.</div>
-  </div>
   <div class="utility-card backup-card">
     <div class="backup-card-heading"><span class="backup-card-icon" aria-hidden="true">💾</span><div><h2>Backup &amp; Restore</h2><p>Export your study data to a file, or restore it on this or another device.</p></div></div>
     <div class="backup-actions">
@@ -2403,7 +2351,7 @@ themeToggle.addEventListener('click', () => {
 const DB = {};
 const DB_KEYS = ['notes','facts','pyq','swt','gt'];
 function loadDB(){DB_KEYS.forEach(k=>{try{DB[k]=JSON.parse(localStorage.getItem('sss_'+k)||'[]');}catch(e){DB[k]=[];}});}
-function saveDB(k){localStorage.setItem('sss_'+k,JSON.stringify(DB[k]));if(typeof scheduleGoogleDriveSync==='function')scheduleGoogleDriveSync();}
+function saveDB(k){localStorage.setItem('sss_'+k,JSON.stringify(DB[k]));}
 loadDB();
 
 /* ============================================================
@@ -2780,7 +2728,7 @@ function preloadImageDims(dataUrl){
     img.src=dataUrl;
   });
 }
-async function downloadPDF(section,mode,outputMode='download'){
+async function downloadPDF(section,mode){
   const suffix=mode==='daily'?'daily':mode==='monthly'?'monthly':'custom';
   const subject=document.getElementById(section+'-dl-subject-'+suffix)?.value||'all';
   let filterDate='',filterMonth='',fromDate='',toDate='',subtitleExtra='';
@@ -2812,9 +2760,9 @@ async function downloadPDF(section,mode,outputMode='download'){
   showToast('⏳ Generating PDF...');
   const dimMap={};
   await Promise.all(data.filter(e=>e.image).map(e=>preloadImageDims(e.image).then(dims=>{dimMap[e.id]=dims;})));
-  loadLogoBase64(logo=>generateJsPDF(section,subject,subtitleExtra,mode,data,logo,dimMap,outputMode));
+  loadLogoBase64(logo=>generateJsPDF(section,subject,subtitleExtra,mode,data,logo,dimMap));
 }
-function generateJsPDF(section,subject,subtitleExtra,mode,data,logo,dimMap,outputMode='download'){
+function generateJsPDF(section,subject,subtitleExtra,mode,data,logo,dimMap){
   const{jsPDF}=window.jspdf;
   const doc=new jsPDF({unit:'mm',format:'a4',orientation:'portrait'});
   const PW=doc.internal.pageSize.getWidth();
@@ -2950,30 +2898,9 @@ function generateJsPDF(section,subject,subtitleExtra,mode,data,logo,dimMap,outpu
     doc.setDrawColor(...C.divider);doc.setLineWidth(0.3);doc.line(M,PH-10,PW-M,PH-10);
   }
   const safeSubject=(subject==='all'?'AllSubjects':subject).replace(/\s/g,'');
-  let filenameDate=subtitleExtra;
-  if(mode==='daily')filenameDate=document.getElementById(section+'-dl-date')?.value||subtitleExtra;
-  else if(mode==='monthly'){
-    const value=document.getElementById(section+'-dl-month')?.value||'';
-    if(value){
-      const parts=value.split('-');
-      const monthNames=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-      filenameDate=monthNames[Number(parts[1])-1]+' '+parts[0];
-    }
-  }else{
-    const from=document.getElementById(section+'-dl-from')?.value||'';
-    const to=document.getElementById(section+'-dl-to')?.value||'';
-    if(from&&to)filenameDate=from+' to '+to;
-  }
-  const safeDate=filenameDate.replace(/[\\s,]+/g,'_').replace(/[–—]/g,'to');
-  const filename=subject==='all'
-    ? `AllSubjects ${safeDate}.pdf`
-    : `${subject} ${filenameDate}.pdf`;
-  if(outputMode==='upload'){
-    uploadGeneratedPdfToDrive(section,subject,filename,doc.output('blob'));
-  }else{
-    doc.save(`SSS_${SECTION_LABELS[section].replace(/\s/g,'_')}_${safeSubject}_${safeDate}.pdf`);
-    showToast('✅ PDF downloaded!');
-  }
+  const safeDate=subtitleExtra.replace(/[\s,]/g,'_');
+  doc.save(`SSS_${SECTION_LABELS[section].replace(/\s/g,'_')}_${safeSubject}_${safeDate}.pdf`);
+  showToast('✅ PDF downloaded!');
 }
 
 /* ============================================================
@@ -3138,144 +3065,6 @@ function restoreSelectedBackup(){
     showToast(err&&err.message?err.message:'Restore failed. Existing data was preserved.','error');
   }
 }
-
-
-/* ============================================================
-   GOOGLE DRIVE BACKUP — persistent OAuth through Cloudflare Worker
-============================================================ */
-const GOOGLE_DRIVE_CLIENT_ID='497795318726-nepj1rg3jgjl6ospa04ugojnqnj7b9qg.apps.googleusercontent.com';
-const GOOGLE_DRIVE_SCOPE='https://www.googleapis.com/auth/drive.file';
-const GOOGLE_DRIVE_FOLDER='20th Notebook';
-const GOOGLE_DRIVE_BACKUP_FILE='20th Notebook Backup.json';
-const DRIVE_AUTH_WORKER='https://20th-notebook-drive-auth.scalpelstudysquad.workers.dev';
-const DRIVE_DEVICE_KEY='sss_drive_device_v1';
-let googleDriveAccessToken=null,googleDriveTokenExpiry=0,googleDriveSyncTimer=null;
-let googleDriveSyncBusy=false,googleDriveLastSync=0,googleDriveBrokerConnected=false;
-function getDriveDeviceId(){
- let id=localStorage.getItem(DRIVE_DEVICE_KEY);
- if(!/^[a-f0-9]{64}$/.test(id||'')){const a=crypto.getRandomValues(new Uint8Array(32));id=Array.from(a,v=>v.toString(16).padStart(2,'0')).join('');localStorage.setItem(DRIVE_DEVICE_KEY,id);}
- return id;
-}
-function setDriveStatus(message,state='idle'){
- const w=document.getElementById('driveBackupStatus'),t=document.getElementById('driveBackupStatusText');
- if(w)w.dataset.state=state;if(t)t.textContent=message;
-}
-function renderDriveConnection(){
- const c=document.getElementById('driveConnectActions'),a=document.getElementById('driveConnectedActions');
- if(c)c.hidden=googleDriveBrokerConnected;if(a)a.hidden=!googleDriveBrokerConnected;
- const prompt=document.getElementById('driveHomePrompt');if(prompt)prompt.hidden=googleDriveBrokerConnected;
-}
-async function ensureBrokerAccessToken(force=false){
- if(!force&&googleDriveAccessToken&&googleDriveTokenExpiry>Date.now()+30000)return googleDriveAccessToken;
- const r=await fetch(DRIVE_AUTH_WORKER+'/api/access-token',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device:getDriveDeviceId()})});
- const d=await r.json().catch(()=>({}));
- if(!r.ok)throw new Error(d.error||'Could not refresh Google Drive connection.');
- if(!d.connected){googleDriveAccessToken=null;googleDriveTokenExpiry=0;googleDriveBrokerConnected=false;renderDriveConnection();return null;}
- googleDriveAccessToken=d.access_token;googleDriveTokenExpiry=Date.now()+(Number(d.expires_in)||3600)*1000-60000;
- googleDriveBrokerConnected=true;renderDriveConnection();return googleDriveAccessToken;
-}
-async function initialiseGoogleDriveConnection(){
- const p=new URLSearchParams(location.search),auth=p.get('drive_auth');
- if(auth){history.replaceState({},document.title,location.pathname+location.hash);setDriveStatus(auth==='connected'?'Google authorization completed. Reconnecting…':'Google authorization was not completed. Try again.','syncing');}
- try{
-  const token=await ensureBrokerAccessToken(true);
-  if(token){setDriveStatus('Connected to Google Drive. Checking your latest backup…','connected');await ensureGoogleDriveFolder();await syncGoogleDriveNow();}
-  else if(auth!=='error')setDriveStatus('Not connected. Your data remains safely on this device.','idle');
- }catch(e){setDriveStatus('Drive connection check failed: '+e.message,'error');}
-}
-function connectGoogleDrive(){
- try{
-  const ret=location.origin+location.pathname;
-  if(ret!=='https://scalpelstudysquad.github.io/scalpel-study-squad-planner-web-/')throw new Error('Use the official GitHub Pages address to connect Google Drive.');
-  setDriveStatus('Opening secure Google authorization…','syncing');
-  location.href=DRIVE_AUTH_WORKER+'/oauth/start?device='+encodeURIComponent(getDriveDeviceId())+'&return_to='+encodeURIComponent(ret);
- }catch(e){setDriveStatus(e.message,'error');}
-}
-async function driveApi(path,options={}){
- const token=await ensureBrokerAccessToken();if(!token)throw new Error('Connect Google Drive before continuing.');
- const r=await fetch('https://www.googleapis.com/drive/v3/'+path,{...options,headers:{Authorization:'Bearer '+token,...(options.headers||{})}});
- if(!r.ok){let m='HTTP '+r.status;try{m=(await r.json()).error?.message||m;}catch(e){}if(r.status===401){googleDriveAccessToken=null;googleDriveTokenExpiry=0;}throw new Error(m);}
- return r.status===204?null:r.json();
-}
-async function ensureGoogleDriveFolder(){
- const q=encodeURIComponent("name='"+GOOGLE_DRIVE_FOLDER+"' and mimeType='application/vnd.google-apps.folder' and trashed=false');
- const found=await driveApi('files?q='+q+'&spaces=drive&fields=files(id,name,mimeType)&pageSize=100');
- if(found.files?.length)return found.files[0].id;
- return (await driveApi('files?fields=id,name',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:GOOGLE_DRIVE_FOLDER,mimeType:'application/vnd.google-apps.folder'})})).id;
-}
-async function findGoogleDriveBackup(folder){
- const q=encodeURIComponent("'"+folder+"' in parents and name='"+GOOGLE_DRIVE_BACKUP_FILE+"' and trashed=false');
- const r=await driveApi('files?q='+q+'&spaces=drive&fields=files(id,name,mimeType,modifiedTime)&pageSize=20');return r.files?.[0]||null;
-}
-async function findOrCreateDriveFolder(name,parent){
- const p=parent?"'"+parent+"' in parents":"'root' in parents";
- const q=encodeURIComponent("name='"+name.replace(/'/g,"\\'")+"' and mimeType='application/vnd.google-apps.folder' and "+p+" and trashed=false");
- const r=await driveApi('files?q='+q+'&spaces=drive&fields=files(id,name)&pageSize=100');if(r.files?.length)return r.files[0].id;
- const m={name,mimeType:'application/vnd.google-apps.folder'};if(parent)m.parents=[parent];
- return (await driveApi('files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(m)})).id;
-}
-async function uploadDriveMedia(id,body,type='application/json'){
- const token=await ensureBrokerAccessToken();
- const r=await fetch('https://www.googleapis.com/upload/drive/v3/files/'+encodeURIComponent(id)+'?uploadType=media',{method:'PATCH',headers:{Authorization:'Bearer '+token,'Content-Type':type},body});
- if(!r.ok){let m='HTTP '+r.status;try{m=(await r.json()).error?.message||m;}catch(e){}throw new Error(m);}return r.json();
-}
-async function uploadGoogleDriveBackup(){
- const payload=createBackupPayload();payload.cloudBackup={schema:1,deviceUpdatedAt:new Date().toISOString()};
- const folder=await ensureGoogleDriveFolder(),file=await findGoogleDriveBackup(folder);
- let id=file?.id;
- if(!id)id=(await driveApi('files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:GOOGLE_DRIVE_BACKUP_FILE,mimeType:'application/json',parents:[folder]})})).id;
- await uploadDriveMedia(id,JSON.stringify(payload));googleDriveLastSync=Date.now();return payload;
-}
-async function syncGoogleDriveNow(){
- if(googleDriveSyncBusy)return;googleDriveSyncBusy=true;
- try{
-  const token=await ensureBrokerAccessToken();if(!token){setDriveStatus('Connect Google Drive to enable cloud backup.','error');return;}
-  setDriveStatus('Uploading your latest local data…','syncing');
-  const payload=await uploadGoogleDriveBackup(),count=DB_KEYS.reduce((n,k)=>n+payload.data[k].length,0);
-  setDriveStatus('Synced just now · '+count+' entries backed up to your Google Drive.','connected');
- }catch(e){setDriveStatus('Sync failed: '+e.message,'error');}finally{googleDriveSyncBusy=false;}
-}
-function scheduleGoogleDriveSync(){clearTimeout(googleDriveSyncTimer);googleDriveSyncTimer=setTimeout(()=>syncGoogleDriveNow(),1800);}
-async function restoreGoogleDriveBackup(){
- try{
-  if(!await ensureBrokerAccessToken())throw new Error('Connect Google Drive before restoring.');
-  if(!confirm('Download the latest 20th Notebook backup and REPLACE the five study sections on this device? Download a local backup first if needed.'))return;
-  setDriveStatus('Checking Google Drive for your backup…','syncing');
-  const folder=await ensureGoogleDriveFolder(),file=await findGoogleDriveBackup(folder);if(!file)throw new Error('No 20th Notebook backup was found in your Drive folder.');
-  const token=await ensureBrokerAccessToken(),r=await fetch('https://www.googleapis.com/drive/v3/files/'+file.id+'?alt=media',{headers:{Authorization:'Bearer '+token}});
-  if(!r.ok)throw new Error('Could not download the Drive backup (HTTP '+r.status+').');
-  const backup=validateBackupPayload(await r.json());pendingBackupRestore=backup;
-  const total=DB_KEYS.reduce((n,k)=>n+backup.data[k].length,0);
-  if(!confirm('Verified Drive backup contains '+total+' entries. Restore it now and replace local data?')){pendingBackupRestore=null;setDriveStatus('Restore cancelled. Local data was not changed.','connected');return;}
-  restoreSelectedBackup();setDriveStatus('Drive backup restored to this device.','connected');
- }catch(e){setDriveStatus('Drive restore failed: '+e.message,'error');}
-}
-async function uploadGeneratedPdfToDrive(section,subject,filename,blob){
- try{
-  if(!await ensureBrokerAccessToken())throw new Error('Connect Google Drive before uploading PDFs.');
-  setDriveStatus('Preparing PDF folder in Google Drive…','syncing');
-  const root=await ensureGoogleDriveFolder(),names={notes:'Notes',facts:'Facts',pyq:'PYQ',swt:'SWT',gt:'GT'};
-  const sectionId=await findOrCreateDriveFolder(names[section]||section.toUpperCase(),root);
-  const folder=subject==='all'?sectionId:await findOrCreateDriveFolder(subject,sectionId);
-  const q=encodeURIComponent("'"+folder+"' in parents and name='"+filename.replace(/'/g,"\\'")+"' and trashed=false");
-  const found=await driveApi('files?q='+q+'&spaces=drive&fields=files(id,name)&pageSize=20');
-  let id=found.files?.[0]?.id;
-  if(!id)id=(await driveApi('files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:filename,mimeType:'application/pdf',parents:[folder]})})).id;
-  await uploadDriveMedia(id,blob,'application/pdf');
-  setDriveStatus('PDF uploaded to 20th Notebook / '+names[section]+' / '+(subject==='all'?'(section root)':subject)+' / '+filename,'connected');showToast('✅ PDF uploaded to Google Drive.');
- }catch(e){setDriveStatus('PDF upload failed: '+e.message,'error');showToast('PDF upload failed: '+e.message,'error');}
-}
-async function disconnectGoogleDrive(){
- if(!confirm('Disconnect this device from Google Drive? Local study data will remain unchanged.'))return;
- try{
-  const r=await fetch(DRIVE_AUTH_WORKER+'/api/disconnect',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({device:getDriveDeviceId()})});
-  if(!r.ok)throw new Error('Could not remove the saved Google Drive connection.');
-  googleDriveAccessToken=null;googleDriveTokenExpiry=0;googleDriveBrokerConnected=false;clearTimeout(googleDriveSyncTimer);renderDriveConnection();setDriveStatus('Disconnected. Your local data is unchanged.','idle');
- }catch(e){setDriveStatus('Disconnect failed: '+e.message,'error');}
-}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&googleDriveBrokerConnected&&Date.now()-googleDriveLastSync>300000)scheduleGoogleDriveSync();});
-window.addEventListener('online',()=>{if(googleDriveBrokerConnected)scheduleGoogleDriveSync();});
-initialiseGoogleDriveConnection();
 
 /* ============================================================
    DANGER ZONE
