@@ -210,6 +210,51 @@ body::before{
 #splashSubtitle.show{opacity:1;}
 
 /* ============================================================
+   SSS REFINED MOTION — ivory, graphite and deep-red
+============================================================ */
+#splashScreen{
+  background-color:#F5F1E7;
+  background-image:linear-gradient(rgba(42,42,42,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(42,42,42,.045) 1px,transparent 1px);
+  background-size:22px 22px;
+}
+#splashLogo{
+  border:3px solid #292929;
+  box-shadow:0 0 0 7px rgba(182,56,50,.10),0 10px 26px rgba(25,25,25,.16);
+  animation:splashLogoZoom .85s cubic-bezier(.2,.75,.25,1) .12s forwards;
+}
+@keyframes splashLogoZoom{
+  0%{transform:scale(.88);opacity:0;}
+  72%{transform:scale(1.025);opacity:1;}
+  100%{transform:scale(1);opacity:1;}
+}
+#splashName{
+  color:#242329;
+  letter-spacing:2.4px;
+  text-shadow:none;
+}
+#splashSubtitle{color:#B63832;letter-spacing:2.5px;font-weight:700;}
+#splashRule{
+  width:min(270px,72vw);height:3px;margin-top:18px;
+  background:#B63832;transform:scaleX(0);transform-origin:left center;
+  animation:splashRuleDraw .48s cubic-bezier(.2,.7,.2,1) 1.55s forwards;
+}
+@keyframes splashRuleDraw{to{transform:scaleX(1);}}
+/* Restrained page and interaction motion */
+@keyframes sssPageEnter{from{opacity:0;transform:translateY(7px);}to{opacity:1;transform:translateY(0);}}
+.tab-panel.active{animation:sssPageEnter .2s ease-out both;}
+.utility-page:not([hidden]){animation:sssPageEnter .2s ease-out both;}
+.tab-btn{transition:background-color .18s ease,color .18s ease,transform .18s ease,box-shadow .18s ease;}
+.tab-btn:active,.sub-tab-btn:active,.btn:active{transform:translateY(1px) scale(.985);}
+.theme-emoji-btn{transition:background .2s,transform .28s cubic-bezier(.2,.8,.2,1);}
+.theme-emoji-btn:active{transform:rotate(24deg) scale(.92);}
+.drawer-backdrop{transition:opacity .22s ease,visibility .22s ease;}
+.side-drawer{transition:transform .24s cubic-bezier(.2,.8,.2,1);}
+.toast{animation:toastIn .2s ease-out both;}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;}
+}
+
+/* ============================================================
    HEADER
 ============================================================ */
 .header{
@@ -1544,6 +1589,7 @@ textarea{line-height:1.5!important;}
       alt="Scalpel Study Squad"/>
     <div id="splashName"></div>
     <div id="splashSubtitle">20th Book — Revision Report</div>
+    <div id="splashRule" aria-hidden="true"></div>
   </div>
 </div>
 
@@ -2190,83 +2236,48 @@ const LOGO_URL = 'https://raw.githubusercontent.com/scalpelstudysquad/scalpel-st
       • After transition: removes splash, page is fully revealed
 ============================================================ */
 (function(){
-  const splash    = document.getElementById('splashScreen');
-  const group     = document.getElementById('splashGroup');
-  const nameEl    = document.getElementById('splashName');
-  const subtitle  = document.getElementById('splashSubtitle');
-  const FULL_NAME = 'Scalpel Study Squad';
-  let charIdx = 0;
-
-  /* ── Step 5: fly group to header, dissolve background ── */
+  const splash=document.getElementById('splashScreen');
+  const group=document.getElementById('splashGroup');
+  const nameEl=document.getElementById('splashName');
+  const subtitle=document.getElementById('splashSubtitle');
+  const rule=document.getElementById('splashRule');
+  const FULL_NAME='Scalpel Study Squad';
+  const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduceMotion){
+    if(nameEl)nameEl.textContent=FULL_NAME;
+    if(subtitle)subtitle.classList.add('show');
+    if(rule)rule.style.transform='scaleX(1)';
+    setTimeout(()=>{if(splash)splash.style.display='none';},120);
+    return;
+  }
+  let charIdx=0;
   function flyToHeader(){
-    const targetLogo = document.getElementById('logoImg');
-
-    /* Measure bounding rects */
-    const groupRect  = group.getBoundingClientRect();
-    const targetRect = targetLogo.getBoundingClientRect();
-
-    /* Centers */
-    const gCX = groupRect.left  + groupRect.width  / 2;
-    const gCY = groupRect.top   + groupRect.height / 2;
-    const tCX = targetRect.left + targetRect.width  / 2;
-    const tCY = targetRect.top  + targetRect.height / 2;
-
-    /* Translation needed */
-    const dx = tCX - gCX;
-    const dy = tCY - gCY;
-
-    /* Scale: splash logo 130px → header logo 84px */
-    const splashLogoSize = window.innerWidth <= 380 ? 80 :
-                           window.innerWidth <= 599 ? 100 : 130;
-    const headerLogoSize = window.innerWidth <= 380 ? 44 :
-                           window.innerWidth <= 599 ? 52 : 84;
-    const scale = headerLogoSize / splashLogoSize;
-
-    /* 1) Fly the group to header position & shrink it */
-    group.style.transition = 'transform 0.90s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.55s ease 0.30s';
-    group.style.transform  = `translate(${dx}px, ${dy}px) scale(${scale})`;
-    group.style.opacity    = '0';
-
-    /* 2) Fade the navy background to transparent in sync */
-    splash.style.transition      = 'background-color 0.95s ease 0.05s';
-    splash.style.backgroundColor = 'transparent';
-
-    /* 3) Remove splash entirely after animation completes */
-    setTimeout(() => {
-      splash.style.display = 'none';
-    }, 1050);
+    const targetLogo=document.getElementById('logoImg');
+    if(!splash||!group||!targetLogo){if(splash)splash.style.display='none';return;}
+    const g=group.getBoundingClientRect(),t=targetLogo.getBoundingClientRect();
+    const dx=(t.left+t.width/2)-(g.left+g.width/2);
+    const dy=(t.top+t.height/2)-(g.top+g.height/2);
+    const splashSize=window.innerWidth<=380?80:window.innerWidth<=599?100:130;
+    const headerSize=window.innerWidth<=380?44:window.innerWidth<=599?52:84;
+    group.style.transition='transform .72s cubic-bezier(.2,.7,.2,1),opacity .42s ease .22s';
+    group.style.transform='translate('+dx+'px,'+dy+'px) scale('+(headerSize/splashSize)+')';
+    group.style.opacity='0';
+    splash.style.transition='background-color .78s ease';
+    splash.style.backgroundColor='transparent';
+    setTimeout(()=>{splash.style.display='none';},820);
   }
-
-  /* ── Step 4: subtitle fades in, then trigger fly ── */
-  function showSubtitleThenFly(){
-    subtitle.classList.add('show');
-    setTimeout(flyToHeader, 700); /* brief pause so user sees subtitle */
-  }
-
-  /* ── Step 3: typewriter ── */
   function typeLetter(){
-    if(charIdx < FULL_NAME.length){
-      nameEl.textContent = FULL_NAME.slice(0, ++charIdx);
-      setTimeout(typeLetter, charIdx === 1 ? 110 : 68);
-    } else {
-      /* Typing done → show subtitle → fly */
-      showSubtitleThenFly();
+    if(charIdx<FULL_NAME.length){
+      nameEl.textContent=FULL_NAME.slice(0,++charIdx);
+      setTimeout(typeLetter,charIdx===1?85:48);
+    }else{
+      subtitle.classList.add('show');
+      setTimeout(flyToHeader,480);
     }
   }
-
-  /* ── Step 2: start typewriter after logo zoom ── */
-  setTimeout(() => {
-    nameEl.classList.add('typing');
-    typeLetter();
-  }, 1380); /* logo zoom takes ~1.35s (0.25s delay + 1.1s duration) */
-
-  /* ── Safety net: if something stalls, force-hide after 7s ── */
-  setTimeout(() => {
-    if(splash.style.display !== 'none'){
-      splash.style.display = 'none';
-    }
-  }, 7000);
-})();
+  setTimeout(()=>{nameEl.classList.add('typing');typeLetter();},900);
+  setTimeout(()=>{if(splash&&splash.style.display!=='none')splash.style.display='none';},5000);
+})();;
 
 /* ============================================================
    SYNC TABS TOP
@@ -2388,6 +2399,8 @@ initDropdowns();
    TABS
 ============================================================ */
 function openStudyTab(tab){
+  const activePanel=document.getElementById('panel-'+tab);
+  if(activePanel){activePanel.style.animation='none';void activePanel.offsetWidth;activePanel.style.animation='';}
   document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
   document.querySelectorAll('.tab-panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+tab));
   document.querySelectorAll('.utility-page').forEach(p=>p.hidden=true);
