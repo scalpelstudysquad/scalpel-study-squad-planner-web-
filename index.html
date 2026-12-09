@@ -3304,14 +3304,16 @@ async function ensureBrokerAccessToken(force=false){
   googleDriveBrokerConnected=true;renderDriveConnection();
   return googleDriveAccessToken;
 }
-function isOfficialDriveSite(){
-  return location.origin+location.pathname==='https://scalpelstudysquad.github.io/scalpel-study-squad-planner-web-/';
+function isAllowedDriveSite(){
+  const returnTo=location.origin+location.pathname;
+  return returnTo==='https://scalpelstudysquad.github.io/scalpel-study-squad-planner-web-/' ||
+    returnTo==='https://sss-20th-staging.pages.dev/';
 }
 async function initialiseGoogleDriveConnection(){
   const params=new URLSearchParams(location.search);
   const auth=params.get('drive_auth');
   if(auth)history.replaceState({},document.title,location.pathname+location.hash);
-  if(!isOfficialDriveSite()){
+  if(!isAllowedDriveSite()){
     googleDriveBrokerConnected=false;
     renderDriveConnection();
     setDriveStatus('Preview mode: Google Drive connects only from the official website. Your local data remains available here.','idle');
@@ -3332,7 +3334,7 @@ function connectGoogleDrive(){
   try{
     const returnTo=location.origin+location.pathname;
     const official='https://scalpelstudysquad.github.io/scalpel-study-squad-planner-web-/';
-    if(returnTo!==official)throw new Error('Open the official Scalpel Study Squad website to connect Google Drive.');
+    if(returnTo!==official)throw new Error('Open the official website or the approved staging preview to connect Google Drive.');
     setDriveStatus('Opening secure Google authorization…','syncing');
     location.href=DRIVE_AUTH_WORKER+'/oauth/start?device='+encodeURIComponent(getDriveDeviceId())+'&return_to='+encodeURIComponent(returnTo);
   }catch(error){setDriveStatus(error.message,'error');}
