@@ -1230,6 +1230,27 @@ input::placeholder,textarea::placeholder{color:#99948a!important;}
 [data-theme="dark"] .mobile-name-editor-row button{background:#a9433e!important;border-color:#17191d!important;}
 [data-theme="dark"] .mobile-doctor-btn{background:#35302a!important;color:#eee8dc!important;border-color:#8b8580!important;box-shadow:3px 3px 0 #090a0c!important;}
 
+
+/* /* PORTRAIT HEADER REFINEMENT — stacked title and quiet greeting */ */
+@media(max-width:600px) and (orientation:portrait){
+  .header{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;min-height:94px!important;padding:10px 12px!important;overflow:hidden!important;}
+  .header-brand{display:flex!important;align-items:center!important;gap:10px!important;flex:1 1 auto!important;min-width:0!important;width:auto!important;}
+  .header-brand .logo-img{display:block!important;width:48px!important;height:48px!important;flex:0 0 48px!important;object-fit:contain!important;}
+  .header-brand-copy{display:flex!important;flex:1 1 auto!important;min-width:0!important;width:auto!important;align-items:flex-start!important;overflow:hidden!important;}
+  .header-brand .brand-full,.header-brand .brand-short,.header-brand .site-subtitle{display:none!important;}
+  .header-brand .brand-portrait-title{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:0!important;white-space:normal!important;overflow:visible!important;margin:0!important;line-height:1.02!important;}
+  .portrait-book-title{display:block!important;color:#b63832!important;font-family:'Barlow Condensed',sans-serif!important;font-size:clamp(22px,6vw,29px)!important;font-weight:900!important;letter-spacing:.1px!important;white-space:nowrap!important;}
+  .portrait-report-title{display:block!important;color:#20232d!important;font-family:'IBM Plex Mono',monospace!important;font-size:clamp(10px,2.8vw,13px)!important;font-weight:700!important;letter-spacing:0!important;line-height:1.35!important;white-space:nowrap!important;margin-top:4px!important;}
+  .header-tools{display:flex!important;align-items:center!important;gap:7px!important;flex:0 0 auto!important;}
+  .doc-profile,.header-divider{display:none!important;}
+  .mobile-doctor-btn{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:36px!important;height:36px!important;flex:0 0 36px!important;padding:3px!important;font-size:17px!important;}
+  .theme-emoji-btn{width:36px!important;height:36px!important;flex:0 0 36px!important;font-size:19px!important;}
+  .mobile-greeting{display:block!important;background:transparent!important;color:#20232d!important;font-family:'IBM Plex Mono',monospace!important;font-size:11px!important;font-weight:500!important;letter-spacing:0!important;line-height:1.3!important;padding:5px 14px!important;border:0!important;box-shadow:none!important;min-height:0!important;}
+  .mobile-greeting:empty{display:none!important;}
+  .mobile-name-editor{padding:9px 12px!important;}
+}
+[data-theme="dark"] .mobile-greeting{color:#eee8dc!important;}
+
 </style>
 </head>
 <body>
@@ -1255,7 +1276,7 @@ input::placeholder,textarea::placeholder{color:#99948a!important;}
       <div class="site-title brand-full">Scalpel Study Squad</div>
       <div class="site-title brand-short">SSS</div>
       <div class="site-subtitle">20th Book — Revision Report</div>
-      <div class="site-subtitle brand-portrait-title">20th Book — Revision Report</div>
+      <div class="brand-portrait-title"><span class="portrait-book-title">20th Book</span><span class="portrait-report-title">Revision Report</span></div>
     </div>
   </div>
   <div class="header-tools">
