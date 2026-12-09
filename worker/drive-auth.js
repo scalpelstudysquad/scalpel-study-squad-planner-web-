@@ -14,8 +14,11 @@
  * Study data and PDFs are never sent to this Worker.
  */
 const ALLOWED_RETURN_ORIGINS = new Set([
-  "https://scalpelstudysquad.github.io"
+  "https://scalpelstudysquad.github.io",
+  "https://localhost"
 ]);
+const ALLOWED_WEB_RETURN = "https://scalpelstudysquad.github.io/scalpel-study-squad-planner-web-/";
+const ALLOWED_ANDROID_RETURN = "20thnotebook://oauth-callback";
 const GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token";
 const GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth";
 const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
@@ -46,13 +49,8 @@ function validDeviceId(value) {
   return typeof value === "string" && /^[a-f0-9]{64}$/.test(value);
 }
 function safeReturnUrl(value) {
-  try {
-    const url = new URL(value);
-    if (!ALLOWED_RETURN_ORIGINS.has(url.origin)) return null;
-    if (url.pathname !== "/scalpel-study-squad-planner-web-/" &&
-        url.pathname !== "/scalpel-study-squad-planner-web-/") return null;
-    return url.origin + url.pathname;
-  } catch { return null; }
+  if (value === ALLOWED_WEB_RETURN || value === ALLOWED_ANDROID_RETURN) return value;
+  return null;
 }
 async function encryptionKey(env) {
   if (!/^[a-f0-9]{64}$/i.test(env.TOKEN_ENCRYPTION_KEY || "")) {
@@ -155,12 +153,12 @@ async function handle(request, env) {
     await env.TOKENS.delete("state:" + state);
     const context = JSON.parse(stored);
     const error = url.searchParams.get("error");
-    if (error) return Response.redirect(context.returnTo + "?drive_auth=error", 302);
+    if (error) return Response.redirect(context.returnTo + (context.returnTo.includes("?") ? "&" : "?") + "drive_auth=error", 302);
     try {
       const tokens = await exchangeCode(url.searchParams.get("code") || "", env);
       if (!tokens.refresh_token) throw new Error("Google did not return a refresh token. Disconnect the app in your Google Account and connect again.");
       await env.TOKENS.put("refresh:" + context.device, await encryptToken(tokens.refresh_token, env));
-      return Response.redirect(context.returnTo + "?drive_auth=connected", 302);
+      return Response.redirect(context.returnTo + (context.returnTo.includes("?") ? "&" : "?") + "drive_auth=connected", 302);
     } catch (err) {
       return new Response("Google authorization failed: " + err.message, { status: 400 });
     }
