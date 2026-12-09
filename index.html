@@ -1485,6 +1485,30 @@ textarea{line-height:1.5!important;}
 .drawer-link>span:first-child{font-size:20px!important;}
 .drawer-footnote{color:#A85A52!important;font-size:10px!important;font-weight:600!important;letter-spacing:.35px!important;line-height:1.5!important;border-top:1px solid var(--border-light)!important;padding:13px 6px 4px!important;}
 [data-theme="dark"] .drawer-footnote{color:#C47A70!important;}
+
+/* Consistent, responsive download controls — no blue accents */
+.sub-tabs-nav{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;width:100%!important;align-items:stretch!important;}
+.sub-tab-btn{box-sizing:border-box!important;min-width:0!important;width:100%!important;min-height:46px!important;padding:11px 12px!important;border:2px solid #CFC4B2!important;border-radius:3px!important;background:#F4EFE4!important;color:#38332D!important;box-shadow:none!important;text-align:center!important;white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.25!important;}
+.sub-tab-btn.active,.sub-tab-btn:hover,[data-theme="light"] .sub-tab-btn.active,[data-theme="light"] .sub-tab-btn:hover{background:#B63832!important;border-color:#B63832!important;color:#FFFFFF!important;box-shadow:3px 3px 0 #292833!important;}
+[data-theme="light"] .sub-tab-btn{border-color:#CFC4B2!important;color:#38332D!important;}
+.download-controls,[data-theme="light"] .download-controls{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto!important;align-items:end!important;gap:14px!important;padding:16px!important;background:#F4EFE4!important;border:1px solid #D8CDBB!important;border-radius:3px!important;min-width:0!important;}
+.download-controls .form-group{margin:0!important;min-width:0!important;width:100%!important;}
+.download-controls .form-group label{display:block!important;margin-bottom:7px!important;}
+.download-controls input,.download-controls select{box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;}
+.download-controls .btn,.download-controls .btn-sm,.download-controls button{box-sizing:border-box!important;min-height:46px!important;min-width:150px!important;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.25!important;padding:11px 16px!important;background:#B63832!important;border-color:#B63832!important;color:#FFFFFF!important;justify-self:stretch!important;}
+.download-controls .btn:hover,.download-controls .btn-sm:hover,.download-controls button:hover{background:#982D29!important;border-color:#982D29!important;}
+[data-theme="dark"] .download-controls,[data-theme="dark"] .sub-tab-btn{background:#302D2A!important;color:#F0E8D9!important;border-color:#6A5D50!important;}
+[data-theme="dark"] .download-controls .btn,[data-theme="dark"] .download-controls .btn-sm,[data-theme="dark"] .download-controls button{background:#B63832!important;color:#FFFFFF!important;border-color:#B63832!important;}
+@media(max-width:760px){
+ .download-controls,[data-theme="light"] .download-controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:12px!important;}
+ .download-controls .btn,.download-controls .btn-sm,.download-controls button{grid-column:1/-1!important;width:100%!important;min-width:0!important;}
+}
+@media(max-width:420px){
+ .download-controls,[data-theme="light"] .download-controls{grid-template-columns:minmax(0,1fr)!important;}
+ .download-controls .btn,.download-controls .btn-sm,.download-controls button{grid-column:1!important;}
+ .sub-tab-btn{font-size:11px!important;letter-spacing:.6px!important;padding:10px 7px!important;}
+}
+
 </style>
 </head>
 <body>
@@ -1841,8 +1865,7 @@ textarea{line-height:1.5!important;}
           <label>Exam</label>
           <select id="gt-exam">
             <option value="">Select Exam</option>
-            <option>NEET PG</option><option>INICET May</option><option>INICET NOV</option>
-            <option>FMGE JULY</option><option>FMGE DEC</option><option>UPSC CMS</option>
+            <option>NEET PG</option><option>INICET</option><option>FMGE</option><option>UPSC CMS</option>
           </select>
         </div>
         <div class="form-group">
