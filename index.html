@@ -1613,6 +1613,20 @@ textarea{line-height:1.5!important;}
   </div>
 </div>
 
+<style>/* Compact Google Drive connection and sync status */
+.drive-sync-indicator{width:24px;height:24px;min-width:24px;padding:0;border:0;background:transparent;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;border-radius:50%}
+.drive-sync-indicator span{display:block;width:9px;height:9px;border-radius:50%;background:#d69e18;box-shadow:0 0 0 2px color-mix(in srgb,#d69e18 18%,transparent)}
+.drive-sync-indicator[data-state="connected"] span{background:#16a34a;box-shadow:0 0 0 2px color-mix(in srgb,#16a34a 18%,transparent)}
+.drive-sync-indicator[data-state="syncing"] span{background:#e0a000;animation:drivePulse 1s infinite alternate}
+.drive-sync-indicator[data-state="error"] span{background:#dc2626;box-shadow:0 0 0 2px color-mix(in srgb,#dc2626 18%,transparent)}
+.drive-first-connect{margin:0 0 14px;padding:12px 14px;border:1px solid var(--border-light);border-left:3px solid #d69e18;border-radius:10px;background:var(--bg-card);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.drive-first-connect[hidden]{display:none!important}
+.drive-first-connect strong{display:block;color:var(--text-primary);font-size:13px}
+.drive-first-connect p{margin:3px 0 0;color:var(--text-muted);font-size:11px;line-height:1.45}
+.drive-first-connect .btn{white-space:nowrap;flex-shrink:0}
+@media(max-width:480px){.drive-first-connect{align-items:flex-start;flex-direction:column}.drive-first-connect .btn{width:100%}}
+</style>
+
 <!-- REAL HEADER — always present, revealed when splash background fades -->
 <header class="header sss-app-header" id="siteHeader">
   <button class="menu-trigger" type="button" onclick="toggleSideMenu()" aria-label="Open menu" title="Menu"><span></span><span></span><span></span></button>
@@ -1624,6 +1638,7 @@ textarea{line-height:1.5!important;}
     </div>
   </div>
   <div class="header-tools sss-header-tools">
+    <button class="drive-sync-indicator" id="driveSyncIndicator" type="button" title="Google Drive: checking connection" aria-label="Google Drive sync status. Open backup settings" onclick="openUtilityPage('data')"><span id="driveSyncDot"></span></button>
     <button class="theme-emoji-btn" id="themeToggle" type="button" title="Switch theme" aria-label="Switch theme">☾</button>
   </div>
 </header>
@@ -1642,6 +1657,12 @@ textarea{line-height:1.5!important;}
 </div>
 
 <main class="main">
+
+<!-- Google Drive first-visit connection prompt -->
+<div class="drive-first-connect" id="driveFirstConnect" hidden>
+  <div><strong>Back up your 20th Notebook</strong><p>Connect Google Drive to keep a secure backup and upload your study PDFs.</p></div>
+  <button class="btn btn-gold btn-sm" type="button" onclick="connectGoogleDrive()">Connect Drive</button>
+</div>
 
 <!-- TAB 1: NOTES -->
 <div class="tab-panel active" id="panel-notes">
@@ -3279,12 +3300,19 @@ function setDriveStatus(message,state='idle'){
   const label=document.getElementById('driveBackupStatusText');
   if(wrap)wrap.dataset.state=state;
   if(label)label.textContent=message;
+  const indicator=document.getElementById('driveSyncIndicator');
+  const dot=document.getElementById('driveSyncDot');
+  const visualState=state==='connected'?'connected':state==='syncing'?'syncing':state==='error'?'error':'idle';
+  if(indicator){indicator.dataset.state=visualState;indicator.title='Google Drive: '+(state==='connected'?'Connected':state==='syncing'?'Syncing':state==='error'?'Attention needed':'Not connected')+'. Open backup settings';}
+  if(dot)dot.dataset.state=visualState;
 }
 function renderDriveConnection(){
   const connect=document.getElementById('driveConnectActions');
   const actions=document.getElementById('driveConnectedActions');
+  const firstConnect=document.getElementById('driveFirstConnect');
   if(connect)connect.hidden=googleDriveBrokerConnected;
   if(actions)actions.hidden=!googleDriveBrokerConnected;
+  if(firstConnect)firstConnect.hidden=googleDriveBrokerConnected;
 }
 async function ensureBrokerAccessToken(force=false){
   if(!force&&googleDriveAccessToken&&googleDriveTokenExpiry>Date.now()+30000)return googleDriveAccessToken;
@@ -3310,6 +3338,7 @@ function isAllowedDriveSite(){
     returnTo==='https://sss-20th-staging.pages.dev/';
 }
 async function initialiseGoogleDriveConnection(){
+  setDriveStatus('Checking Google Drive connection…','syncing');
   const params=new URLSearchParams(location.search);
   const auth=params.get('drive_auth');
   if(auth)history.replaceState({},document.title,location.pathname+location.hash);
