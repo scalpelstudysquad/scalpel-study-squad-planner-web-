@@ -1338,6 +1338,39 @@ textarea{line-height:1.5!important;}
  .danger-actions .btn{font-size:10px!important;padding:8px 10px!important;}
 }
 
+
+/* REMOVE LEGACY BLUE FROM DOWNLOAD + INSTALL AREAS */
+.download-controls{background:#F5F0E5!important;border:1px solid #D8D0C2!important;box-shadow:none!important;}
+[data-theme="light"] .download-controls{background:#F5F0E5!important;border-color:#D8D0C2!important;}
+.download-controls .btn-gold,.download-controls .btn-gold:hover{background:#B63832!important;color:#FFFDF7!important;border-color:#20232D!important;box-shadow:3px 3px 0 #20232D!important;}
+.pwa-install-section{max-width:1240px!important;margin:24px auto 48px!important;padding:0 24px!important;}
+.pwa-install-card{background:#FFFDF7!important;border:2px solid #20232D!important;border-radius:4px!important;padding:20px 24px!important;box-shadow:4px 4px 0 rgba(32,35,45,.14)!important;gap:16px!important;}
+.pwa-install-card::before{background:#B63832!important;height:5px!important;}
+[data-theme="light"] .pwa-install-card{background:#FFFDF7!important;border-color:#20232D!important;}
+.pwa-install-icon{font-size:34px!important;}
+.pwa-install-title,[data-theme="light"] .pwa-install-title{color:#B63832!important;font-family:'Barlow Condensed',sans-serif!important;font-size:20px!important;letter-spacing:1px!important;}
+.pwa-install-name{color:#20232D!important;}
+.pwa-install-desc,[data-theme="light"] .pwa-install-desc{color:#514D47!important;}
+.pwa-install-desc strong,[data-theme="light"] .pwa-install-desc strong{color:#B63832!important;}
+.btn-install,.btn-install:hover{background:#B63832!important;color:#FFFDF7!important;border:2px solid #20232D!important;border-radius:3px!important;box-shadow:3px 3px 0 #20232D!important;}
+.pwa-install-badge,[data-theme="light"] .pwa-install-badge{background:#E8F3EC!important;color:#285D42!important;border-color:#9ABAA5!important;}
+#pwaInstallBanner{background:#FFFDF7!important;border-top:3px solid #B63832!important;color:#20232D!important;}
+#pwaInstallBanner button{background:#B63832!important;color:#FFFDF7!important;border-color:#20232D!important;}
+[data-theme="dark"] .download-controls{background:#25262A!important;border-color:#514C45!important;}
+[data-theme="dark"] .pwa-install-card{background:#25262A!important;border-color:#8B8174!important;}
+[data-theme="dark"] .pwa-install-name{color:#F0E8D9!important;}
+[data-theme="dark"] .pwa-install-desc{color:#D1C7B9!important;}
+[data-theme="dark"] .pwa-install-title{color:#E18A7E!important;}
+[data-theme="dark"] #pwaInstallBanner{background:#25262A!important;color:#F0E8D9!important;}
+@media(max-width:600px){
+ .pwa-install-section{padding:0 12px!important;margin:18px auto 34px!important;}
+ .pwa-install-card{padding:16px!important;gap:12px!important;}
+ .pwa-install-icon{font-size:28px!important;}
+ .pwa-install-title{font-size:18px!important;}
+ .pwa-install-desc{font-size:12px!important;line-height:1.45!important;}
+ .pwa-install-actions{width:100%!important;align-items:stretch!important;}
+ .pwa-install-actions .btn-install,.download-controls .btn-gold{width:100%!important;justify-content:center!important;}
+}
 </style>
 </head>
 <body>
