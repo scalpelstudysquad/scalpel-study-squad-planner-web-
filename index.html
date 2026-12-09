@@ -2854,13 +2854,26 @@ async function downloadPDF(section,mode,outputMode='download'){
     // The approved vector header does not depend on a remote logo image.
     generateJsPDF(section,subject,subtitleExtra,mode,data,null,dimMap,outputMode);
   }catch(error){
-    console.error('PDF generation failed:',error);
+    console.error('PDF generation failed:',error,error?.stack);
     showToast('PDF generation failed: '+(error?.message||String(error)),'error');
   }
 }
 function generateJsPDF(section,subject,subtitleExtra,mode,data,logo,dimMap,outputMode='download'){
   const{jsPDF}=window.jspdf;
-  const doc=new jsPDF({unit:'mm',format:'a4',orientation:'portrait'});
+  const rawDoc=new jsPDF({unit:'mm',format:'a4',orientation:'portrait'});
+  // Attribute jsPDF formatter failures to the exact drawing operation instead
+  // of surfacing only its internal f2 message.
+  const doc=new Proxy(rawDoc,{get(target,property){
+    const member=target[property];
+    if(typeof member!=='function')return member;
+    return function(...args){
+      try{return member.apply(target,args);}
+      catch(error){
+        error.message='PDF operation '+String(property)+' failed: '+(error.message||String(error));
+        throw error;
+      }
+    };
+  }});
   const PW=doc.internal.pageSize.getWidth();
   const PH=doc.internal.pageSize.getHeight();
   const M=14,CW=PW-M*2;
