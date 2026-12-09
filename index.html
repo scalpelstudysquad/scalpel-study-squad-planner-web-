@@ -553,169 +553,6 @@ select option{background:var(--bg-card);color:var(--text-primary);}
 [data-theme="light"] .badge-contro{background:#FFEBEE;color:#C62828;border-color:#EF9A9A;}
 
 /* ============================================================
-   DATA BACKUP & RESTORE — versioned JSON, existing keys preserved
-============================================================ */
-const BACKUP_FORMAT='sss-20th-notebook-backup';
-const BACKUP_VERSION=1;
-const BACKUP_MAX_FILE_BYTES=50*1024*1024;
-let pendingBackupRestore=null;
-
-function collectBackupData(){
-  const data={};
-  DB_KEYS.forEach(k=>{data[k]=DB[k];});
-  return data;
-}
-function createBackupPayload(){
-  return {
-    format:BACKUP_FORMAT,
-    version:BACKUP_VERSION,
-    app:'Scalpel Study Squad — 20th Notebook',
-    exportedAt:new Date().toISOString(),
-    data:collectBackupData(),
-    settings:{
-      username:localStorage.getItem('sss_username')||'',
-      theme:localStorage.getItem('sss_theme')||'light',
-      pwaDismissed:localStorage.getItem('sss_pwa_dismissed')||''
-    }
-  };
-}
-async function exportDataBackup(){
-  const status=document.getElementById('backupImportStatus');
-  try{
-    const payload=createBackupPayload();
-    const json=JSON.stringify(payload);
-    const blob=new Blob([json],{type:'application/json;charset=utf-8'});
-    const stamp=new Date().toISOString().replace(/[:.]/g,'-');
-    const filename='SSS_20th_Notebook_Backup_'+stamp+'.json';
-    const total=DB_KEYS.reduce((n,k)=>n+DB[k].length,0);
-    const file=new File([blob],filename,{type:'application/json'});
-    // Android browsers handle a shared File more consistently than a synthetic
-    // download link in some installed/PWA and embedded-browser contexts.
-    if(/android/i.test(navigator.userAgent)&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
-      if(status)status.textContent='Backup prepared. Choose “Save to Drive”, “Files” or another destination in the Android share sheet.';
-      await navigator.share({files:[file],title:'20th Notebook backup',text:'Your 20th Notebook study-data backup.'});
-      if(status)status.textContent='Backup file shared. Confirm the destination app completed saving it.';
-      showToast('Backup file ready to save · '+total+' entries');
-      return;
-    }
-    const url=URL.createObjectURL(blob);
-    const link=document.createElement('a');
-    link.href=url;link.download=filename;link.rel='noopener';
-    link.style.position='fixed';link.style.left='-10000px';link.style.top='0';
-    document.body.appendChild(link);
-    link.click();
-    setTimeout(()=>{link.remove();URL.revokeObjectURL(url);},60000);
-    if(status)status.textContent='Backup file prepared. Check your browser downloads for '+filename+'. If no download appears, use the browser menu to allow downloads for this site.';
-    showToast('Backup file prepared · '+total+' entries');
-  }catch(err){
-    if(err&&err.name==='AbortError'){
-      if(status)status.textContent='Backup sharing was cancelled. No data was changed.';
-      return;
-    }
-    console.error('[Backup] Export failed:',err);
-    if(status)status.textContent='Backup could not be prepared: '+(err&&err.message?err.message:'Unknown error')+'. Your existing data has not been changed.';
-    showToast('Could not create backup. Your data is unchanged.','error');
-  }
-}
-function validateBackupPayload(payload){
-  if(!payload||typeof payload!=='object'||Array.isArray(payload))throw new Error('This file is not a valid SSS backup.');
-  if(payload.format!==BACKUP_FORMAT)throw new Error('This file is not an SSS 20th Notebook backup.');
-  if(payload.version!==BACKUP_VERSION)throw new Error('Unsupported backup version: '+String(payload.version));
-  if(!payload.data||typeof payload.data!=='object'||Array.isArray(payload.data))throw new Error('Backup data is missing or damaged.');
-  const cleanData={};
-  DB_KEYS.forEach(k=>{
-    const entries=payload.data[k];
-    if(!Array.isArray(entries))throw new Error('Backup is missing the '+k+' section or it is invalid.');
-    if(entries.some(e=>!e||typeof e!=='object'||Array.isArray(e)))throw new Error('The '+k+' section contains an invalid entry.');
-    cleanData[k]=entries;
-  });
-  const settings=payload.settings&&typeof payload.settings==='object'?payload.settings:{};
-  if(settings.username!==undefined&&typeof settings.username!=='string')throw new Error('Invalid profile name in backup.');
-  if(settings.theme!==undefined&&!['light','dark'].includes(settings.theme))throw new Error('Invalid theme setting in backup.');
-  if(settings.pwaDismissed!==undefined&&typeof settings.pwaDismissed!=='string')throw new Error('Invalid install preference in backup.');
-  return {data:cleanData,settings:{
-    username:settings.username||'',
-    theme:settings.theme||'light',
-    pwaDismissed:settings.pwaDismissed||''
-  },exportedAt:payload.exportedAt||''};
-}
-function formatBackupSummary(backup){
-  const total=DB_KEYS.reduce((n,k)=>n+backup.data[k].length,0);
-  const names={notes:'Notes',facts:'Facts',pyq:'PYQ',swt:'SWT',gt:'GT'};
-  const details=DB_KEYS.map(k=>names[k]+': '+backup.data[k].length).join(' · ');
-  const imageCount=DB_KEYS.reduce((n,k)=>n+backup.data[k].filter(e=>!!e.image).length,0);
-  const date=backup.exportedAt?new Date(backup.exportedAt):null;
-  const dateText=date&&!Number.isNaN(date.getTime())?date.toLocaleString('en-IN'):'Not recorded';
-  return '<strong>Backup verified.</strong><br>'+details+'<br>Total entries: '+total+' · Entries with images: '+imageCount+'<br>Exported: '+escHtml(dateText)+'<br><strong>Restoring replaces the five existing study sections and the included settings on this device.</strong>';
-}
-async function inspectBackupFile(input){
-  const file=input.files&&input.files[0];
-  const status=document.getElementById('backupImportStatus');
-  const actions=document.getElementById('backupRestoreActions');
-  pendingBackupRestore=null;
-  actions.hidden=true;
-  if(!file){status.textContent='No backup file selected.';return;}
-  if(file.size>BACKUP_MAX_FILE_BYTES){status.textContent='This backup is larger than the 50 MB import limit.';input.value='';return;}
-  try{
-    const parsed=JSON.parse(await file.text());
-    const backup=validateBackupPayload(parsed);
-    pendingBackupRestore=backup;
-    status.innerHTML=formatBackupSummary(backup);
-    actions.hidden=false;
-  }catch(err){
-    status.textContent='Unable to use this backup: '+(err&&err.message?err.message:'Invalid file.');
-    input.value='';
-  }
-}
-function cancelBackupRestore(){
-  pendingBackupRestore=null;
-  const input=document.getElementById('backupImportFile');
-  const status=document.getElementById('backupImportStatus');
-  const actions=document.getElementById('backupRestoreActions');
-  if(input)input.value='';
-  if(status)status.textContent='Restore cancelled. Your existing data has not been changed.';
-  if(actions)actions.hidden=true;
-}
-function restoreSelectedBackup(){
-  if(!pendingBackupRestore){showToast('Choose and verify a backup file first.','error');return;}
-  const total=DB_KEYS.reduce((n,k)=>n+pendingBackupRestore.data[k].length,0);
-  const confirmed=window.confirm('Restore '+total+' entries from this backup?\n\nThis will REPLACE the five study sections currently on this device. Download a backup of your current data first if you may need it. This cannot be automatically undone.');
-  if(!confirmed)return;
-  const keys=[...DB_KEYS.map(k=>'sss_'+k),'sss_username','sss_theme','sss_pwa_dismissed'];
-  const previous={};
-  keys.forEach(k=>{previous[k]=localStorage.getItem(k);});
-  try{
-    const replacement={};
-    DB_KEYS.forEach(k=>{replacement['sss_'+k]=JSON.stringify(pendingBackupRestore.data[k]);});
-    replacement.sss_username=pendingBackupRestore.settings.username;
-    replacement.sss_theme=pendingBackupRestore.settings.theme;
-    replacement.sss_pwa_dismissed=pendingBackupRestore.settings.pwaDismissed;
-    const requiredBytes=Object.values(replacement).reduce((n,v)=>n+(v?v.length*2:0),0);
-    if(requiredBytes>45*1024*1024)throw new Error('This backup is too large for the available browser storage. No data was changed.');
-    Object.keys(replacement).forEach(k=>{
-      if(replacement[k])localStorage.setItem(k,replacement[k]);
-      else localStorage.removeItem(k);
-    });
-    DB_KEYS.forEach(k=>{DB[k]=pendingBackupRestore.data[k];renderList(k);});
-    currentTheme=pendingBackupRestore.settings.theme;
-    document.documentElement.setAttribute('data-theme',currentTheme);
-    if(themeToggle)themeToggle.textContent=currentTheme==='dark'?'☼':'☾';
-    renderDocName();
-    pendingBackupRestore=null;
-    document.getElementById('backupImportFile').value='';
-    document.getElementById('backupRestoreActions').hidden=true;
-    document.getElementById('backupImportStatus').textContent='Restore completed successfully. '+total+' entries are now available on this device.';
-    showToast('✅ Backup restored · '+total+' entries');
-  }catch(err){
-    keys.forEach(k=>{
-      try{if(previous[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,previous[k]);}catch(rollbackError){console.error('[Backup] Rollback failed for',k,rollbackError);}
-    });
-    console.error('[Backup] Restore failed:',err);
-    showToast(err&&err.message?err.message:'Restore failed. Existing data was preserved.','error');
-  }
-}
-
-/* ============================================================
    DANGER ZONE
 ============================================================ */
 .danger-zone{max-width:980px;margin:40px auto 0;padding:0 24px;}
@@ -1651,6 +1488,8 @@ textarea{line-height:1.5!important;}
 .backup-card-heading h2{margin:0;color:var(--text-primary);font-size:19px;}
 .backup-card-heading p{margin:4px 0 0;color:var(--text-muted);font-size:12px;line-height:1.5;}
 .backup-actions,.backup-restore-actions{display:flex;flex-wrap:wrap;gap:9px;align-items:center;}
+.backup-restore-actions[hidden]{display:none!important;}
+#backupImportFile[hidden]{display:none!important;}
 .backup-file-label{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;}
 .backup-help{margin-top:12px;color:var(--text-muted);font-size:11px;line-height:1.6;}
 .backup-import-status{margin-top:12px;padding:10px 12px;border:1px solid var(--border-light);border-radius:4px;color:var(--text-secondary);font-size:12px;line-height:1.55;overflow-wrap:anywhere;}
@@ -3062,6 +2901,169 @@ function generateJsPDF(section,subject,subtitleExtra,mode,data,logo,dimMap){
   const safeDate=subtitleExtra.replace(/[\s,]/g,'_');
   doc.save(`SSS_${SECTION_LABELS[section].replace(/\s/g,'_')}_${safeSubject}_${safeDate}.pdf`);
   showToast('✅ PDF downloaded!');
+}
+
+/* ============================================================
+   DATA BACKUP & RESTORE — versioned JSON, existing keys preserved
+============================================================ */
+const BACKUP_FORMAT='sss-20th-notebook-backup';
+const BACKUP_VERSION=1;
+const BACKUP_MAX_FILE_BYTES=50*1024*1024;
+let pendingBackupRestore=null;
+
+function collectBackupData(){
+  const data={};
+  DB_KEYS.forEach(k=>{data[k]=DB[k];});
+  return data;
+}
+function createBackupPayload(){
+  return {
+    format:BACKUP_FORMAT,
+    version:BACKUP_VERSION,
+    app:'Scalpel Study Squad — 20th Notebook',
+    exportedAt:new Date().toISOString(),
+    data:collectBackupData(),
+    settings:{
+      username:localStorage.getItem('sss_username')||'',
+      theme:localStorage.getItem('sss_theme')||'light',
+      pwaDismissed:localStorage.getItem('sss_pwa_dismissed')||''
+    }
+  };
+}
+async function exportDataBackup(){
+  const status=document.getElementById('backupImportStatus');
+  try{
+    const payload=createBackupPayload();
+    const json=JSON.stringify(payload);
+    const blob=new Blob([json],{type:'application/json;charset=utf-8'});
+    const stamp=new Date().toISOString().replace(/[:.]/g,'-');
+    const filename='SSS_20th_Notebook_Backup_'+stamp+'.json';
+    const total=DB_KEYS.reduce((n,k)=>n+DB[k].length,0);
+    const file=new File([blob],filename,{type:'application/json'});
+    // Android browsers handle a shared File more consistently than a synthetic
+    // download link in some installed/PWA and embedded-browser contexts.
+    if(/android/i.test(navigator.userAgent)&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+      if(status)status.textContent='Backup prepared. Choose “Save to Drive”, “Files” or another destination in the Android share sheet.';
+      await navigator.share({files:[file],title:'20th Notebook backup',text:'Your 20th Notebook study-data backup.'});
+      if(status)status.textContent='Backup file shared. Confirm the destination app completed saving it.';
+      showToast('Backup file ready to save · '+total+' entries');
+      return;
+    }
+    const url=URL.createObjectURL(blob);
+    const link=document.createElement('a');
+    link.href=url;link.download=filename;link.rel='noopener';
+    link.style.position='fixed';link.style.left='-10000px';link.style.top='0';
+    document.body.appendChild(link);
+    link.click();
+    setTimeout(()=>{link.remove();URL.revokeObjectURL(url);},60000);
+    if(status)status.textContent='Backup file prepared. Check your browser downloads for '+filename+'. If no download appears, use the browser menu to allow downloads for this site.';
+    showToast('Backup file prepared · '+total+' entries');
+  }catch(err){
+    if(err&&err.name==='AbortError'){
+      if(status)status.textContent='Backup sharing was cancelled. No data was changed.';
+      return;
+    }
+    console.error('[Backup] Export failed:',err);
+    if(status)status.textContent='Backup could not be prepared: '+(err&&err.message?err.message:'Unknown error')+'. Your existing data has not been changed.';
+    showToast('Could not create backup. Your data is unchanged.','error');
+  }
+}
+function validateBackupPayload(payload){
+  if(!payload||typeof payload!=='object'||Array.isArray(payload))throw new Error('This file is not a valid SSS backup.');
+  if(payload.format!==BACKUP_FORMAT)throw new Error('This file is not an SSS 20th Notebook backup.');
+  if(payload.version!==BACKUP_VERSION)throw new Error('Unsupported backup version: '+String(payload.version));
+  if(!payload.data||typeof payload.data!=='object'||Array.isArray(payload.data))throw new Error('Backup data is missing or damaged.');
+  const cleanData={};
+  DB_KEYS.forEach(k=>{
+    const entries=payload.data[k];
+    if(!Array.isArray(entries))throw new Error('Backup is missing the '+k+' section or it is invalid.');
+    if(entries.some(e=>!e||typeof e!=='object'||Array.isArray(e)))throw new Error('The '+k+' section contains an invalid entry.');
+    cleanData[k]=entries;
+  });
+  const settings=payload.settings&&typeof payload.settings==='object'?payload.settings:{};
+  if(settings.username!==undefined&&typeof settings.username!=='string')throw new Error('Invalid profile name in backup.');
+  if(settings.theme!==undefined&&!['light','dark'].includes(settings.theme))throw new Error('Invalid theme setting in backup.');
+  if(settings.pwaDismissed!==undefined&&typeof settings.pwaDismissed!=='string')throw new Error('Invalid install preference in backup.');
+  return {data:cleanData,settings:{
+    username:settings.username||'',
+    theme:settings.theme||'light',
+    pwaDismissed:settings.pwaDismissed||''
+  },exportedAt:payload.exportedAt||''};
+}
+function formatBackupSummary(backup){
+  const total=DB_KEYS.reduce((n,k)=>n+backup.data[k].length,0);
+  const names={notes:'Notes',facts:'Facts',pyq:'PYQ',swt:'SWT',gt:'GT'};
+  const details=DB_KEYS.map(k=>names[k]+': '+backup.data[k].length).join(' · ');
+  const imageCount=DB_KEYS.reduce((n,k)=>n+backup.data[k].filter(e=>!!e.image).length,0);
+  const date=backup.exportedAt?new Date(backup.exportedAt):null;
+  const dateText=date&&!Number.isNaN(date.getTime())?date.toLocaleString('en-IN'):'Not recorded';
+  return '<strong>Backup verified.</strong><br>'+details+'<br>Total entries: '+total+' · Entries with images: '+imageCount+'<br>Exported: '+escHtml(dateText)+'<br><strong>Restoring replaces the five existing study sections and the included settings on this device.</strong>';
+}
+async function inspectBackupFile(input){
+  const file=input.files&&input.files[0];
+  const status=document.getElementById('backupImportStatus');
+  const actions=document.getElementById('backupRestoreActions');
+  pendingBackupRestore=null;
+  actions.hidden=true;
+  if(!file){status.textContent='No backup file selected.';return;}
+  if(file.size>BACKUP_MAX_FILE_BYTES){status.textContent='This backup is larger than the 50 MB import limit.';input.value='';return;}
+  try{
+    const parsed=JSON.parse(await file.text());
+    const backup=validateBackupPayload(parsed);
+    pendingBackupRestore=backup;
+    status.innerHTML=formatBackupSummary(backup);
+    actions.hidden=false;
+  }catch(err){
+    status.textContent='Unable to use this backup: '+(err&&err.message?err.message:'Invalid file.');
+    input.value='';
+  }
+}
+function cancelBackupRestore(){
+  pendingBackupRestore=null;
+  const input=document.getElementById('backupImportFile');
+  const status=document.getElementById('backupImportStatus');
+  const actions=document.getElementById('backupRestoreActions');
+  if(input)input.value='';
+  if(status)status.textContent='Restore cancelled. Your existing data has not been changed.';
+  if(actions)actions.hidden=true;
+}
+function restoreSelectedBackup(){
+  if(!pendingBackupRestore){showToast('Choose and verify a backup file first.','error');return;}
+  const total=DB_KEYS.reduce((n,k)=>n+pendingBackupRestore.data[k].length,0);
+  const confirmed=window.confirm('Restore '+total+' entries from this backup?\n\nThis will REPLACE the five study sections currently on this device. Download a backup of your current data first if you may need it. This cannot be automatically undone.');
+  if(!confirmed)return;
+  const keys=[...DB_KEYS.map(k=>'sss_'+k),'sss_username','sss_theme','sss_pwa_dismissed'];
+  const previous={};
+  keys.forEach(k=>{previous[k]=localStorage.getItem(k);});
+  try{
+    const replacement={};
+    DB_KEYS.forEach(k=>{replacement['sss_'+k]=JSON.stringify(pendingBackupRestore.data[k]);});
+    replacement.sss_username=pendingBackupRestore.settings.username;
+    replacement.sss_theme=pendingBackupRestore.settings.theme;
+    replacement.sss_pwa_dismissed=pendingBackupRestore.settings.pwaDismissed;
+    const requiredBytes=Object.values(replacement).reduce((n,v)=>n+(v?v.length*2:0),0);
+    if(requiredBytes>45*1024*1024)throw new Error('This backup is too large for the available browser storage. No data was changed.');
+    Object.keys(replacement).forEach(k=>{
+      if(replacement[k])localStorage.setItem(k,replacement[k]);
+      else localStorage.removeItem(k);
+    });
+    DB_KEYS.forEach(k=>{DB[k]=pendingBackupRestore.data[k];renderList(k);});
+    currentTheme=pendingBackupRestore.settings.theme;
+    document.documentElement.setAttribute('data-theme',currentTheme);
+    if(themeToggle)themeToggle.textContent=currentTheme==='dark'?'☼':'☾';
+    renderDocName();
+    pendingBackupRestore=null;
+    document.getElementById('backupImportFile').value='';
+    document.getElementById('backupRestoreActions').hidden=true;
+    document.getElementById('backupImportStatus').textContent='Restore completed successfully. '+total+' entries are now available on this device.';
+    showToast('✅ Backup restored · '+total+' entries');
+  }catch(err){
+    keys.forEach(k=>{
+      try{if(previous[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,previous[k]);}catch(rollbackError){console.error('[Backup] Rollback failed for',k,rollbackError);}
+    });
+    console.error('[Backup] Restore failed:',err);
+    showToast(err&&err.message?err.message:'Restore failed. Existing data was preserved.','error');
+  }
 }
 
 /* ============================================================
