@@ -2842,7 +2842,7 @@ function generateJsPDF(section,subject,subtitleExtra,mode,data,logo,dimMap,outpu
   const reportName=storedName?'Dr. '+storedName+"'s 20th Notebook":'20th Notebook';
   const subjectName=subject==='all'?'All Subjects':subject;
   const sectionName=SECTION_LABELS[section]||section.toUpperCase();
-  let y=0;
+  let y=0,pageIndex=1;
 
   const C={
     paper:[255,250,239],grid:[239,232,216],ink:[28,31,39],red:[166,43,43],
@@ -2920,7 +2920,7 @@ function generateJsPDF(section,subject,subtitleExtra,mode,data,logo,dimMap,outpu
     y=top+h+7;
   }
   function startNewPage(){
-    doc.addPage();
+    doc.addPage();pageIndex++;
     drawPageBase();
     drawRepeatHeader();
   }
@@ -2960,10 +2960,11 @@ function generateJsPDF(section,subject,subtitleExtra,mode,data,logo,dimMap,outpu
     const font='helvetica',style='bold';
     doc.setFont(font,style);doc.setFontSize(fontSize);
     const lines=doc.splitTextToSize(value,Math.max(12,width-(prefix?prefixMM:0)));
+    const initialPage=pageIndex;
     const lineH=fontSize*0.42+2.1;
     lines.forEach((ln,i)=>{
       let currentX=x,currentW=width;
-      if(imgEndY&&y>=imgEndY){currentX=M;currentW=CW;}
+      if(!imgEndY||pageIndex!==initialPage||y>=imgEndY){currentX=M;currentW=CW;}
       ensureSpace(lineH+1);
       doc.setFont(font,style);doc.setFontSize(fontSize);
       if(i===0&&prefix){
@@ -3080,8 +3081,6 @@ function generateJsPDF(section,subject,subtitleExtra,mode,data,logo,dimMap,outpu
 }
 
 /* ============================================================
-   DATA BACKUP & RESTORE — versioned JSON, existing keys preserved
-============================================================ *//* ============================================================
    DATA BACKUP & RESTORE — versioned JSON, existing keys preserved
 ============================================================ */
 const BACKUP_FORMAT='sss-20th-notebook-backup';
