@@ -2917,55 +2917,55 @@ function generateJsPDF(section,subject,subtitleExtra,mode,data,logo,dimMap,outpu
     line(x+5,top+24,x+2,top+22);
   }
   function drawMainHeader(){
-    const x=M,top=12,w=CW,h=34;
+    const x=M,top=12,w=CW,h=36;
     shadowBox(x,top,w,h,2.2);
-    const x1=x+w*0.39,x2=x+w*0.75;
+    const x1=x+w*0.39,x2=x+w*0.75,centerX=(x1+x2)/2;
     dashedV(x1,top+2,top+h-2);dashedV(x2,top+2,top+h-2);
-    drawBrandMark(x+4,top+4);
-    doc.setFont('helvetica','bold');doc.setFontSize(15.5);textColor(C.red);
-    doc.text('SCALPEL',x+21,top+14);
-    doc.setFontSize(12.5);textColor(C.ink);
-    doc.text('STUDY SQUAD',x+21,top+25);
-    doc.setFont('courier','bold');doc.setFontSize(11.5);textColor(C.ink);
-    doc.text('REVISION REPORT',x1+4,top+13);
-    stroke(C.line);doc.setLineWidth(0.55);line(x1+4,top+16,x2-4,top+16);
-    doc.setFont('courier','bold');doc.setFontSize(10);textColor(C.ink);
-    doc.text('20TH BOOK',(x1+x2)/2,top+27,{align:'center'});
-    doc.setFont('courier','bold');doc.setFontSize(9.2);textColor(C.ink);
+    drawBrandMark(x+4,top+5);
+    doc.setFont('helvetica','bold');doc.setFontSize(17);textColor(C.red);
+    doc.text('SCALPEL',x+21,top+15);
+    doc.setFontSize(14);textColor(C.ink);
+    doc.text('STUDY SQUAD',x+21,top+27);
+    doc.setFont('helvetica','bold');doc.setFontSize(13.8);textColor(C.ink);
+    doc.text('REVISION REPORT',centerX,top+13,{align:'center',charSpace:1.05});
+    stroke(C.line);doc.setLineWidth(0.65);line(x1+5,top+17,x2-5,top+17);
+    doc.setFont('helvetica','bold');doc.setFontSize(11.2);textColor(C.ink);
+    doc.text('20TH BOOK',centerX,top+29,{align:'center',charSpace:1.25});
+    doc.setFont('helvetica','bold');doc.setFontSize(10);textColor(C.ink);
     const dateText=String(subtitleExtra||'').toUpperCase();
-    doc.text(fitText(dateText,x+w-5-x2-5,'courier','bold',9.2),x+w-5,top+16,{align:'right'});
-    doc.setFont('courier','bold');doc.setFontSize(8.5);textColor(C.red);
-    doc.text(fitText(sectionName,x+w-10-x2,'courier','bold',8.5),x+w-5,top+27,{align:'right'});
+    doc.text(fitText(dateText,x+w-7-x2-6,'helvetica','bold',10),x+w-6,top+17,{align:'right'});
+    doc.setFont('helvetica','bold');doc.setFontSize(9.2);textColor(C.red);
+    doc.text(fitText(sectionName,x+w-12-x2,'helvetica','bold',9.2),x+w-6,top+29,{align:'right'});
     y=top+h+7;
     drawSubjectBand();
   }
   function drawSubjectBand(){
-    const x=M,top=y,w=CW,h=24,split=x+w*0.60;
+    const x=M,top=y,w=CW,h=25,split=x+w*0.60;
     shadowBox(x,top,w,h,2);
     fill(C.yellow);doc.roundedRect(x+0.25,top+0.25,w-0.5,h-0.5,1.8,1.8,'F');
     dashedV(split,top+2,top+h-2);
-    fill(C.ink);doc.roundedRect(x+4,top+5,24,13,1.8,1.8,'F');
-    doc.setFont('helvetica','bold');doc.setFontSize(7.6);textColor(C.white);
-    doc.text('SUBJECT',x+16,top+13.3,{align:'center'});
-    doc.setFont('helvetica','bold');doc.setFontSize(15);textColor(C.ink);
-    doc.text(fitText(subjectName,split-x-37,'helvetica','bold',15),x+33,top+15.5);
-    fill(C.ink);doc.roundedRect(split+4,top+5,23,13,1.8,1.8,'F');
-    doc.setFont('helvetica','bold');doc.setFontSize(7.6);textColor(C.white);
-    doc.text('SECTION',split+15.5,top+13.3,{align:'center'});
-    doc.setFont('helvetica','bold');doc.setFontSize(14.5);textColor(C.red);
-    doc.text(fitText(sectionName, x+w-split-34,'helvetica','bold',14.5),split+31,top+15.5);
+    fill(C.ink);doc.roundedRect(x+4,top+5.5,27,14,1.8,1.8,'F');
+    doc.setFont('helvetica','bold');doc.setFontSize(8.4);textColor(C.white);
+    doc.text('SUBJECT',x+17.5,top+14.5,{align:'center'});
+    doc.setFont('helvetica','bold');doc.setFontSize(17);textColor(C.ink);
+    doc.text(fitText(subjectName,split-x-40,'helvetica','bold',17),x+35,top+17);
+    fill(C.ink);doc.roundedRect(split+4,top+5.5,26,14,1.8,1.8,'F');
+    doc.setFont('helvetica','bold');doc.setFontSize(8.4);textColor(C.white);
+    doc.text('SECTION',split+17,top+14.5,{align:'center'});
+    doc.setFont('helvetica','bold');doc.setFontSize(16);textColor(C.red);
+    doc.text(fitText(sectionName,x+w-split-37,'helvetica','bold',16),split+34,top+17);
     y=top+h+9;
   }
   function drawRepeatHeader(){
     const x=M,top=12,w=CW,h=22;
     shadowBox(x,top,w,h,1.8);
     fill(C.red);doc.roundedRect(x+0.5,top+0.5,3,h-1,1,1,'F');
-    doc.setFont('helvetica','bold');doc.setFontSize(11);textColor(C.red);
+    doc.setFont('helvetica','bold');doc.setFontSize(12);textColor(C.red);
     doc.text('SCALPEL STUDY SQUAD',x+6,top+9);
-    doc.setFont('courier','bold');doc.setFontSize(8.8);textColor(C.ink);
+    doc.setFont('helvetica','bold');doc.setFontSize(9.2);textColor(C.ink);
     doc.text('REVISION REPORT  /  20TH BOOK',x+6,top+16);
-    doc.setFont('courier','bold');doc.setFontSize(8);textColor(C.muted);
-    doc.text(fitText(sectionName+'  |  '+subjectName,w*0.48,'courier','bold',8),x+w-5,top+12,{align:'right'});
+    doc.setFont('helvetica','bold');doc.setFontSize(8.8);textColor(C.muted);
+    doc.text(fitText(sectionName+'  |  '+subjectName,w*0.48,'helvetica','bold',8.8),x+w-5,top+12,{align:'right'});
     y=top+h+7;
   }
   function drawEntryHeader(entry,index,continued=false){
@@ -2976,14 +2976,14 @@ function generateJsPDF(section,subject,subtitleExtra,mode,data,logo,dimMap,outpu
     doc.setFont('helvetica','bold');doc.setFontSize(11.5);textColor(C.white);
     doc.text(continued?'CONTINUED':'ENTRY '+String(index+1).padStart(2,'0'),x+19.5,top+9.2,{align:'center'});
     const meta=[entry.subject,entry.topic||null,entry.displayDate||null].filter(Boolean).join('  |  ');
-    doc.setFont('courier','normal');doc.setFontSize(8.4);textColor(C.ink);
-    doc.text(fitText(meta,w-47,'courier','normal',8.4),x+44,top+9.2);
+    doc.setFont('helvetica','bold');doc.setFontSize(9.2);textColor(C.ink);
+    doc.text(fitText(meta,w-47,'helvetica','bold',9.2),x+44,top+9.2);
     y=top+h+7;
   }
   function drawTopic(topic){
     if(!topic)return;
     const title=String(topic).trim();
-    doc.setFont('helvetica','bold');doc.setFontSize(21);
+    doc.setFont('helvetica','bold');doc.setFontSize(23);
     const maxW=CW-5,lines=doc.splitTextToSize(title,maxW);
     const lineH=9.3;
     if(y+lines.length*lineH+4>CONTENT_BOTTOM)y=CONTENT_BOTTOM;
@@ -3079,11 +3079,11 @@ function generateJsPDF(section,subject,subtitleExtra,mode,data,logo,dimMap,outpu
     const widths=[fw*0.29,fw*0.15,fw*0.25,fw*0.31];
     let xx=fx;
     const vals=['SCALPEL STUDY SQUAD',sectionName,subjectName,('PAGE '+page+' / '+total)];
-    doc.setFont('courier','bold');doc.setFontSize(6.8);textColor(C.ink);
+    doc.setFont('helvetica','bold');doc.setFontSize(7.6);textColor(C.ink);
     vals.forEach((v,i)=>{
       const w=widths[i];
       if(i>0){stroke(C.line);doc.setLineWidth(0.28);line(xx,fy+1.5,xx,fy+fh-1.5);}
-      doc.text(fitText(v,w-4,'courier','bold',6.8),xx+w/2,fy+5.4,{align:'center'});
+      doc.text(fitText(v,w-4,'helvetica','bold',7.6),xx+w/2,fy+5.4,{align:'center'});
       xx+=w;
     });
   }
