@@ -181,7 +181,21 @@ async function handle(request, env) {
     if (!origin) return json({ error: "Origin not allowed." }, 403);
     const body = await request.json().catch(() => ({}));
     if (!validDeviceId(body.device)) return json({ error: "Invalid device." }, 400, origin);
-    await env.TOKENS.delete("refresh:" + body.device);
+    const key = "refresh:" + body.device;
+    const encrypted = await env.TOKENS.get(key);
+    if (encrypted) {
+      try {
+        const refreshToken = await decryptToken(encrypted, env);
+        await fetch("https://oauth2.googleapis.com/revoke", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({ token: refreshToken })
+        });
+      } catch (err) {
+        console.warn("Google token revocation could not be confirmed.");
+      }
+    }
+    await env.TOKENS.delete(key);
     return json({ connected: false }, 200, origin || "*");
   }
   return json({ error: "Not found." }, 404, origin || "*");
