@@ -2859,273 +2859,299 @@ async function downloadPDF(section,mode,outputMode='download'){
   }
 }
 function generateJsPDF(section,subject,subtitleExtra,mode,data,logo,dimMap,outputMode='download'){
-  const{jsPDF}=window.jspdf;
-  const rawDoc=new jsPDF({unit:'mm',format:'a4',orientation:'portrait'});
-  // Attribute jsPDF formatter failures to the exact drawing operation instead
-  // of surfacing only its internal f2 message.
-  const doc=new Proxy(rawDoc,{get(target,property){
-    const member=target[property];
-    if(typeof member!=='function')return member;
-    return function(...args){
-      try{return member.apply(target,args);}
-      catch(error){
-        error.message='PDF operation '+String(property)+'('+args.map(v=>typeof v==='string'?JSON.stringify(v):String(v)).join(', ')+') failed: '+(error.message||String(error));
-        throw error;
-      }
-    };
-  }});
-  const PW=doc.internal.pageSize.getWidth();
-  const PH=doc.internal.pageSize.getHeight();
-  const M=14,CW=PW-M*2;
-  const BOTTOM=PH-18;
-  const storedName=localStorage.getItem('sss_username')||'';
-  const reportName=storedName?'Dr. '+storedName+"'s 20th Notebook":'20th Notebook';
-  const subjectName=subject==='all'?'All Subjects':subject;
-  const sectionName=SECTION_LABELS[section]||section.toUpperCase();
-  let y=0,pageIndex=1;
-
+  const {jsPDF}=window.jspdf;
+  if(!jsPDF)throw new Error('PDF library is unavailable. Please reload the notebook and try again.');
+  const doc=new jsPDF({unit:'mm',format:'a4',orientation:'portrait',compress:true});
+  const PW=doc.internal.pageSize.getWidth(),PH=doc.internal.pageSize.getHeight();
+  const M=13,CW=PW-M*2;
+  const FOOTER_TOP=PH-17,CONTENT_BOTTOM=FOOTER_TOP-8;
+  const subjectName=subject==='all'?'All Subjects':String(subject||'All Subjects');
+  const sectionName=String(SECTION_LABELS[section]||section||'').toUpperCase();
   const C={
-    paper:[255,250,239],grid:[239,232,216],ink:[28,31,39],red:[166,43,43],
+    paper:[255,250,239],grid:[242,235,220],ink:[28,31,39],red:[166,43,43],
     redDark:[130,29,34],pink:[249,218,214],yellow:[255,243,190],
-    white:[255,255,251],muted:[104,103,99],line:[35,37,42],
-    answer:[35,75,57],wrong:[155,39,39],reason:[255,247,218]
+    white:[255,255,251],muted:[92,91,87],line:[35,37,42],
+    answer:[35,75,57],wrong:[155,39,39]
   };
+  let y=0,pageNo=1,currentEntryIndex=0;
+  const safeNum=(v,fallback=0)=>Number.isFinite(Number(v))?Number(v):fallback;
   function fill(c){
-    // Use jsPDF's documented hex-colour path; retain the exact RGB appearance
-    // while avoiding its failing numeric-channel formatter in this export.
-    const hex='#'+c.slice(0,3).map(v=>Math.max(0,Math.min(255,Math.round(Number(v)))).toString(16).padStart(2,'0')).join('');
+    const hex='#'+c.slice(0,3).map(v=>Math.max(0,Math.min(255,Math.round(safeNum(v)))).toString(16).padStart(2,'0')).join('');
     doc.setFillColor(hex);
   }
-  function stroke(c){doc.setDrawColor(c[0],c[1],c[2]);}
-  function textColor(c){doc.setTextColor(c[0],c[1],c[2]);}
+  function stroke(c){doc.setDrawColor(safeNum(c[0]),safeNum(c[1]),safeNum(c[2]));}
+  function textColor(c){doc.setTextColor(safeNum(c[0]),safeNum(c[1]),safeNum(c[2]));}
+  function line(x1,y1,x2,y2){doc.line(safeNum(x1),safeNum(y1),safeNum(x2),safeNum(y2));}
   function shadowBox(x,top,w,h,r=2){
-    fill(C.ink);doc.roundedRect(x+1.1,top+1.2,w,h,r,r,'F');
+    fill(C.ink);doc.roundedRect(x+1,top+1.1,w,h,r,r,'F');
     fill(C.white);stroke(C.line);doc.setLineWidth(0.42);doc.roundedRect(x,top,w,h,r,r,'FD');
   }
   function dashedV(x,y1,y2){
-    stroke(C.line);doc.setLineWidth(0.38);
-    for(let yy=y1;yy<y2;yy+=2.2)doc.line(x,yy,x,Math.min(yy+0.9,y2));
+    stroke(C.line);doc.setLineWidth(0.34);
+    for(let yy=y1;yy<y2;yy+=2.5)line(x,yy,x,Math.min(yy+1,y2));
+  }
+  function fitText(value,maxWidth,font='helvetica',style='bold',size=10){
+    doc.setFont(font,style);doc.setFontSize(size);
+    let out=String(value??'').replace(/\s+/g,' ').trim();
+    if(!out)return '';
+    while(out.length>1&&doc.getTextWidth(out)>maxWidth){
+      out=out.slice(0,-2).trimEnd()+'…';
+    }
+    return out;
   }
   function drawPageBase(){
     fill(C.paper);doc.rect(0,0,PW,PH,'F');
-    stroke(C.grid);doc.setLineWidth(0.16);
-    for(let xx=0;xx<=PW;xx+=5)doc.line(xx,0,xx,PH);
-    for(let yy=0;yy<=PH;yy+=5)doc.line(0,yy,PW,yy);
+    stroke(C.grid);doc.setLineWidth(0.12);
+    for(let xx=0;xx<=PW;xx+=6)line(xx,0,xx,PH);
+    for(let yy=0;yy<=PH;yy+=6)line(0,yy,PW,yy);
     fill(C.ink);doc.roundedRect(8.8,9.2,PW-17.6,PH-18.4,3.2,3.2,'F');
     fill(C.paper);stroke(C.line);doc.setLineWidth(0.48);
     doc.roundedRect(7.8,8,PW-17.6,PH-18,3.2,3.2,'FD');
   }
-  function fitText(text,maxWidth,font='helvetica',style='bold',size=9){
-    doc.setFont(font,style);doc.setFontSize(size);
-    let value=String(text||'');
-    while(value.length>3&&doc.getTextWidth(value)>maxWidth){value=value.slice(0,-2).trim()+'…';}
-    return value;
+  function drawBrandMark(x,top){
+    stroke(C.ink);doc.setLineWidth(1.35);
+    line(x+2,top+22,x+12,top+3);
+    line(x+12,top+3,x+16,top+1.5);
+    line(x+16,top+1.5,x+14,top+9);
+    line(x+14,top+9,x+5,top+24);
+    line(x+5,top+24,x+2,top+22);
   }
   function drawMainHeader(){
-    const x=M,top=12,w=CW,h=25;
+    const x=M,top=12,w=CW,h=34;
+    shadowBox(x,top,w,h,2.2);
+    const x1=x+w*0.39,x2=x+w*0.75;
+    dashedV(x1,top+2,top+h-2);dashedV(x2,top+2,top+h-2);
+    drawBrandMark(x+4,top+4);
+    doc.setFont('helvetica','bold');doc.setFontSize(15.5);textColor(C.red);
+    doc.text('SCALPEL',x+21,top+14);
+    doc.setFontSize(12.5);textColor(C.ink);
+    doc.text('STUDY SQUAD',x+21,top+25);
+    doc.setFont('courier','bold');doc.setFontSize(11.5);textColor(C.ink);
+    doc.text('REVISION REPORT',x1+4,top+13);
+    stroke(C.line);doc.setLineWidth(0.55);line(x1+4,top+16,x2-4,top+16);
+    doc.setFont('courier','bold');doc.setFontSize(10);textColor(C.ink);
+    doc.text('20TH BOOK',(x1+x2)/2,top+27,{align:'center'});
+    doc.setFont('courier','bold');doc.setFontSize(9.2);textColor(C.ink);
+    const dateText=String(subtitleExtra||'').toUpperCase();
+    doc.text(fitText(dateText,x+w-5-x2-5,'courier','bold',9.2),x+w-5,top+16,{align:'right'});
+    doc.setFont('courier','bold');doc.setFontSize(8.5);textColor(C.red);
+    doc.text(fitText(sectionName,x+w-10-x2,'courier','bold',8.5),x+w-5,top+27,{align:'right'});
+    y=top+h+7;
+    drawSubjectBand();
+  }
+  function drawSubjectBand(){
+    const x=M,top=y,w=CW,h=24,split=x+w*0.60;
     shadowBox(x,top,w,h,2);
-    const x1=x+w*0.38,x2=x+w*0.76;
-    dashedV(x1,top+1.5,top+h-1.5);dashedV(x2,top+1.5,top+h-1.5);
-    // Simple vector scalpel mark; no barcode block or reserved blank panel.
-    stroke(C.ink);doc.setLineWidth(1.15);
-    doc.line(x+5,top+18,x+13,top+5);
-    doc.line(x+13,top+5,x+16,top+4);
-    doc.line(x+16,top+4,x+14,top+10);
-    doc.line(x+14,top+10,x+7,top+20);
-    doc.line(x+7,top+20,x+5,top+18);
-    fill(C.red);doc.setFont('helvetica','bold');doc.setFontSize(14);textColor(C.red);
-    doc.text('SCALPEL',x+19,top+10);
-    doc.setFontSize(10.5);textColor(C.ink);
-    doc.text('STUDY SQUAD',x+19,top+18);
-    doc.setFont('helvetica','bold');doc.setFontSize(10.5);textColor(C.ink);
-    doc.text('REVISION REPORT',x1+5,top+10);
-    stroke(C.line);doc.setLineWidth(0.45);doc.line(x1+5,top+12,x2-5,top+12);
-    doc.setFont('courier','bold');doc.setFontSize(8.5);textColor(C.ink);
-    doc.text('20TH BOOK',(x1+x2)/2,top+20,{align:'center'});
-    doc.setFont('courier','bold');doc.setFontSize(7.8);
-    doc.text(String(subtitleExtra||'').toUpperCase(),x+w-5,top+15,{align:'right',maxWidth:x+w-5-x2-5});
-    doc.setFont('courier','normal');doc.setFontSize(6.8);
-    doc.text(sectionName.toUpperCase(),x+w-5,top+21,{align:'right'});
-    y=top+h+6;
-    shadowBox(x,y,w,18,2);
-    fill(C.yellow);doc.roundedRect(x+0.25,y+0.25,w-0.5,17.5,1.8,1.8,'F');
-    const split=x+w*0.60;
-    dashedV(split,y+1.5,y+16.5);
-    doc.setFont('helvetica','bold');doc.setFontSize(8.2);textColor(C.ink);
-    doc.text('SUBJECT',x+5,y+7);
-    doc.setFontSize(15);doc.text(fitText(subjectName,split-x-24,'helvetica','bold',15),x+24,y+13);
-    doc.setFont('helvetica','bold');doc.setFontSize(8.2);doc.text('SECTION',split+5,y+7);
-    doc.setFont('helvetica','bold');doc.setFontSize(14);textColor(C.red);
-    doc.text(fitText(sectionName,w-(split-x)-24,'helvetica','bold',14),split+25,y+13);
-    y+=25;
+    fill(C.yellow);doc.roundedRect(x+0.25,top+0.25,w-0.5,h-0.5,1.8,1.8,'F');
+    dashedV(split,top+2,top+h-2);
+    fill(C.ink);doc.roundedRect(x+4,top+5,24,13,1.8,1.8,'F');
+    doc.setFont('helvetica','bold');doc.setFontSize(7.6);textColor(C.white);
+    doc.text('SUBJECT',x+16,top+13.3,{align:'center'});
+    doc.setFont('helvetica','bold');doc.setFontSize(15);textColor(C.ink);
+    doc.text(fitText(subjectName,split-x-37,'helvetica','bold',15),x+33,top+15.5);
+    fill(C.ink);doc.roundedRect(split+4,top+5,23,13,1.8,1.8,'F');
+    doc.setFont('helvetica','bold');doc.setFontSize(7.6);textColor(C.white);
+    doc.text('SECTION',split+15.5,top+13.3,{align:'center'});
+    doc.setFont('helvetica','bold');doc.setFontSize(14.5);textColor(C.red);
+    doc.text(fitText(sectionName, x+w-split-34,'helvetica','bold',14.5),split+31,top+15.5);
+    y=top+h+9;
   }
   function drawRepeatHeader(){
-    const x=M,top=12,w=CW,h=15;
-    shadowBox(x,top,w,h,1.6);
-    fill(C.red);doc.rect(x+0.5,top+0.5,2.2,h-1,'F');
-    doc.setFont('helvetica','bold');doc.setFontSize(9);textColor(C.red);
-    doc.text('SCALPEL STUDY SQUAD',x+5,top+6);
-    doc.setFont('courier','bold');doc.setFontSize(7.2);textColor(C.ink);
-    doc.text('REVISION REPORT  /  '+sectionName.toUpperCase(),x+5,top+11);
-    doc.setFont('courier','normal');doc.setFontSize(7);
-    doc.text(fitText(subjectName+'  |  '+subtitleExtra,w*0.48,'courier','normal',7),x+w-5,top+9,{align:'right'});
+    const x=M,top=12,w=CW,h=22;
+    shadowBox(x,top,w,h,1.8);
+    fill(C.red);doc.roundedRect(x+0.5,top+0.5,3,h-1,1,1,'F');
+    doc.setFont('helvetica','bold');doc.setFontSize(11);textColor(C.red);
+    doc.text('SCALPEL STUDY SQUAD',x+6,top+9);
+    doc.setFont('courier','bold');doc.setFontSize(8.8);textColor(C.ink);
+    doc.text('REVISION REPORT  /  20TH BOOK',x+6,top+16);
+    doc.setFont('courier','bold');doc.setFontSize(8);textColor(C.muted);
+    doc.text(fitText(sectionName+'  |  '+subjectName,w*0.48,'courier','bold',8),x+w-5,top+12,{align:'right'});
     y=top+h+7;
   }
-  function startNewPage(){
-    doc.addPage();pageIndex++;
-    drawPageBase();
-    drawRepeatHeader();
-  }
-  function ensureSpace(needed=12){
-    if(y+needed>BOTTOM)startNewPage();
-  }
-  function drawEntryHeader(entry,index){
-    ensureSpace(17);
-    const x=M,top=y,w=CW,h=12;
-    shadowBox(x,top,w,h,1.2);
+  function drawEntryHeader(entry,index,continued=false){
+    const x=M,top=y,w=CW,h=14;
+    shadowBox(x,top,w,h,1.5);
     fill(C.red);stroke(C.redDark);doc.setLineWidth(0.35);
-    doc.roundedRect(x,top,38,h,1.5,1.5,'FD');
+    doc.roundedRect(x,top,39,h,1.5,1.5,'FD');
     doc.setFont('helvetica','bold');doc.setFontSize(11.5);textColor(C.white);
-    doc.text('ENTRY '+String(index+1).padStart(2,'0'),x+19,top+8,{align:'center'});
+    doc.text(continued?'CONTINUED':'ENTRY '+String(index+1).padStart(2,'0'),x+19.5,top+9.2,{align:'center'});
     const meta=[entry.subject,entry.topic||null,entry.displayDate||null].filter(Boolean).join('  |  ');
-    doc.setFont('courier','normal');doc.setFontSize(7.8);textColor(C.ink);
-    doc.text(fitText(meta,w-47,'courier','normal',7.8),x+43,top+7.8,{maxWidth:w-48});
-    y+=16;
+    doc.setFont('courier','normal');doc.setFontSize(8.4);textColor(C.ink);
+    doc.text(fitText(meta,w-47,'courier','normal',8.4),x+44,top+9.2);
+    y=top+h+7;
   }
   function drawTopic(topic){
     if(!topic)return;
     const title=String(topic).trim();
-    doc.setFont('helvetica','bold');doc.setFontSize(19);
-    const maxW=CW-5;
-    const lines=doc.splitTextToSize(title,maxW);
-    const lineH=8.4;
-    ensureSpace(lines.length*lineH+5);
+    doc.setFont('helvetica','bold');doc.setFontSize(21);
+    const maxW=CW-5,lines=doc.splitTextToSize(title,maxW);
+    const lineH=9.3;
+    if(y+lines.length*lineH+4>CONTENT_BOTTOM)y=CONTENT_BOTTOM;
     lines.forEach((ln,i)=>{
-      const tw=Math.min(doc.getTextWidth(ln)+5,maxW);
-      fill(C.pink);doc.roundedRect(M-1,y-5.8+i*lineH,tw,7.2,1.1,1.1,'F');
-      textColor(C.red);doc.text(ln,M+1,y+i*lineH);
+      const tw=Math.min(doc.getTextWidth(ln)+7,maxW);
+      fill(C.pink);doc.roundedRect(M-1,y-6.5+i*lineH,tw,8.2,1.2,1.2,'F');
+      textColor(C.red);doc.text(ln,M+2,y+i*lineH);
     });
-    y+=lines.length*lineH+3;
+    y+=lines.length*lineH+5;
   }
-  function flowText(rawText,fontSize,color,prefix,prefixMM,x,width,imgEndY){
-    const value=String(rawText||'').trim();if(!value)return;
-    const font='helvetica',style='bold';
-    doc.setFont(font,style);doc.setFontSize(fontSize);
-    const lines=doc.splitTextToSize(value,Math.max(12,width-(prefix?prefixMM:0)));
-    const initialPage=pageIndex;
-    const lineH=fontSize*0.42+2.1;
-    lines.forEach((ln,i)=>{
-      let currentX=x,currentW=width;
-      if(!imgEndY||pageIndex!==initialPage||y>=imgEndY){currentX=M;currentW=CW;}
-      ensureSpace(lineH+1);
-      doc.setFont(font,style);doc.setFontSize(fontSize);
-      if(i===0&&prefix){
-        textColor(C.red);doc.text(prefix,currentX,y);
-        currentX+=prefixMM;currentW-=prefixMM;
-      }
-      textColor(color);doc.text(ln,currentX,y,{maxWidth:currentW});
-      y+=lineH;
-    });
-  }
-  function renderText(entry,x,width,imgEndY){
-    if(section==='notes'){
-      flowText(entry.text,11.5,C.ink,null,0,x,width,imgEndY);y+=3;
-    }else{
-      flowText(entry.question,11.5,C.ink,'Q:',8,x,width,imgEndY);y+=2;
-      flowText(entry.correct||entry.answer||'',11.5,C.answer,'ANS:',12,x,width,imgEndY);y+=2;
-      if(entry.wrong){flowText(entry.wrong,10.5,C.wrong,'WRONG:',16,x,width,imgEndY);y+=2;}
-      if(entry.reason){
-        const reason=String(entry.reason);
-        doc.setFont('helvetica','bold');doc.setFontSize(9.5);
-        const reasonLines=doc.splitTextToSize('REASON  '+reason,CW-12);
-        const boxH=reasonLines.length*5.2+5;
-        ensureSpace(boxH+2);
-        fill(C.yellow);stroke(C.line);doc.setLineWidth(0.35);
-        doc.roundedRect(M,y-3,CW,boxH,1.8,1.8,'FD');
-        textColor(C.red);doc.setFont('helvetica','bold');doc.setFontSize(8.5);
-        reasonLines.forEach((ln,i)=>doc.text(ln,M+4,y+2+i*5.2));
-        y+=boxH+2;
-      }
-    }
+  function calcImageSize(pxW,pxH,maxW,maxH){
+    const sw=Number(pxW),sh=Number(pxH);
+    const rw=Number.isFinite(sw)&&sw>0?sw:4,rh=Number.isFinite(sh)&&sh>0?sh:3;
+    const aspect=rw/rh;
+    let w=maxW,h=w/aspect;
+    if(!Number.isFinite(h)||h>maxH){h=maxH;w=h*aspect;}
+    w=Math.max(12,Math.min(maxW,Number.isFinite(w)?w:12));
+    h=Math.max(12,Math.min(maxH,Number.isFinite(h)?h:12));
+    return {w:Math.round(w*10)/10,h:Math.round(h*10)/10};
   }
   function placeImage(dataUrl,x,imgY,w,h){
     try{
-      const type=dataUrl.startsWith('data:image/png')?'PNG':'JPEG';
-      doc.addImage(dataUrl,type,x,imgY,w,h,'','FAST');
-      stroke(C.line);doc.setLineWidth(0.32);doc.roundedRect(x-0.7,imgY-0.7,w+1.4,h+1.4,0.9,0.9,'S');
-    }catch(e){console.warn('PDF image could not be placed:',e);}
+      const type=/^data:image\/png/i.test(dataUrl)?'PNG':(/^data:image\/webp/i.test(dataUrl)?'WEBP':'JPEG');
+      doc.addImage(dataUrl,type,x,imgY,w,h,undefined,'FAST');
+      stroke(C.line);doc.setLineWidth(0.38);doc.roundedRect(x-0.8,imgY-0.8,w+1.6,h+1.6,1,1,'S');
+      return true;
+    }catch(error){
+      console.warn('Skipping unsupported or damaged note image in PDF:',error);
+      fill(C.white);stroke(C.line);doc.roundedRect(x,imgY,w,h,1,1,'FD');
+      doc.setFont('courier','bold');doc.setFontSize(8);textColor(C.muted);
+      doc.text('IMAGE UNAVAILABLE',x+w/2,imgY+h/2,{align:'center'});
+      return false;
+    }
   }
-  function calcImageSize(pxW,pxH,maxW,maxH){
-    // Guard every image-derived coordinate before it reaches jsPDF.f2.
-    const sourceW=Number(pxW),sourceH=Number(pxH);
-    const safeW=Number.isFinite(sourceW)&&sourceW>0?sourceW:4;
-    const safeH=Number.isFinite(sourceH)&&sourceH>0?sourceH:3;
-    const limitW=Number.isFinite(Number(maxW))&&Number(maxW)>0?Number(maxW):78;
-    const limitH=Number.isFinite(Number(maxH))&&Number(maxH)>0?Number(maxH):82;
-    const aspect=safeW/safeH;
-    let w=limitW,h=limitW/aspect;
-    if(!Number.isFinite(h)||h>limitH){h=limitH;w=limitH*aspect;}
-    if(!Number.isFinite(w)||w<=0)w=4;
-    if(!Number.isFinite(h)||h<=0)h=3;
-    return{w:Math.round(w*10)/10,h:Math.round(h*10)/10};
+  function addContinuationPage(entry,index){
+    doc.addPage();pageNo++;
+    drawPageBase();drawRepeatHeader();drawEntryHeader(entry,index,true);
+  }
+  function ensureLineRoom(entry,index,needed=6){
+    if(y+needed>CONTENT_BOTTOM){
+      addContinuationPage(entry,index);
+      return true;
+    }
+    return false;
+  }
+  function addParagraph(rawText,fontSize,color,entry,index){
+    const value=String(rawText??'').trim();
+    if(!value)return;
+    const paragraphs=value.split(/\r?\n/);
+    doc.setFont('helvetica','bold');doc.setFontSize(fontSize);
+    paragraphs.forEach((paragraph,pIndex)=>{
+      let remaining=paragraph.trim();
+      if(!remaining){y+=2;return;}
+      while(remaining){
+        const maxWidth=CW;
+        doc.setFont('helvetica','bold');doc.setFontSize(fontSize);
+        let lines=doc.splitTextToSize(remaining,maxWidth);
+        let line=lines.shift()||remaining;
+        const consumed=line.length;
+        ensureLineRoom(entry,index,fontSize*0.43+2.5);
+        textColor(color);
+        doc.text(line,M,y);
+        y+=fontSize*0.43+2.5;
+        remaining=remaining.slice(consumed).trimStart();
+      }
+      if(pIndex<paragraphs.length-1)y+=2;
+    });
+    y+=2;
+  }
+  function addLabeledParagraph(label,value,color,entry,index,fontSize=12.5){
+    if(!value)return;
+    doc.setFont('helvetica','bold');doc.setFontSize(fontSize);
+    const labelText=label?label+'  ':'';
+    const labelWidth=label?doc.getTextWidth(labelText):0;
+    const text=String(value).trim();
+    const firstWidth=Math.max(25,CW-labelWidth);
+    const lines=doc.splitTextToSize(text,firstWidth);
+    if(lines.length){
+      ensureLineRoom(entry,index,fontSize*0.43+3);
+      if(label){textColor(C.red);doc.text(labelText,M,y);}
+      textColor(color);doc.text(lines[0],M+labelWidth,y);
+      y+=fontSize*0.43+2.5;
+      const rest=text.slice(lines[0].length).trimStart();
+      if(rest)addParagraph(rest,fontSize,color,entry,index);
+    }
+    y+=2;
+  }
+  function drawFooter(page,total){
+    const fx=M,fy=FOOTER_TOP,fw=CW,fh=8.5;
+    fill(C.ink);doc.roundedRect(fx+0.8,fy+0.8,fw,fh,1.5,1.5,'F');
+    fill(C.white);stroke(C.line);doc.setLineWidth(0.4);
+    doc.roundedRect(fx,fy,fw,fh,1.5,1.5,'FD');
+    const widths=[fw*0.29,fw*0.15,fw*0.25,fw*0.31];
+    let xx=fx;
+    const vals=['SCALPEL STUDY SQUAD',sectionName,subjectName,('PAGE '+page+' / '+total)];
+    doc.setFont('courier','bold');doc.setFontSize(6.8);textColor(C.ink);
+    vals.forEach((v,i)=>{
+      const w=widths[i];
+      if(i>0){stroke(C.line);doc.setLineWidth(0.28);line(xx,fy+1.5,xx,fy+fh-1.5);}
+      doc.text(fitText(v,w-4,'courier','bold',6.8),xx+w/2,fy+5.4,{align:'center'});
+      xx+=w;
+    });
   }
 
   drawPageBase();
   drawMainHeader();
-
   data.forEach((entry,idx)=>{
-    drawEntryHeader(entry,idx);
+    if(idx>0){
+      doc.addPage();pageNo++;
+      drawPageBase();drawRepeatHeader();drawSubjectBand();
+    }
+    currentEntryIndex=idx;
+    drawEntryHeader(entry,idx,false);
     drawTopic(entry.topic);
-    const hasImg=!!entry.image;
-    if(!hasImg){
-      renderText(entry,M,CW,null);
+    const hasImage=!!entry.image;
+    let imageBottom=y;
+    if(hasImage){
+      const raw=dimMap&&dimMap[entry.id]?dimMap[entry.id]:{w:4,h:3};
+      const sz=calcImageSize(raw.w,raw.h,74,82);
+      const imgX=PW-M-sz.w-2,imgY=y+1;
+      placeImage(entry.image,imgX,imgY,sz.w,sz.h);
+      imageBottom=imgY+sz.h+3;
+    }
+    if(section==='notes'){
+      const body=String(entry.text||'').trim();
+      if(body){
+        doc.setFont('helvetica','bold');doc.setFontSize(12.8);
+        const leftW=hasImage?Math.max(42,CW-74-10):CW;
+        const leftLines=hasImage?doc.splitTextToSize(body,leftW):doc.splitTextToSize(body,CW);
+        let remaining=body;
+        if(hasImage){
+          leftLines.forEach(line=>{
+            if(!remaining)return;
+            ensureLineRoom(entry,idx,8);
+            doc.setFont('helvetica','bold');doc.setFontSize(12.8);textColor(C.ink);
+            doc.text(line,M,y,{maxWidth:leftW});
+            y+=7.5;
+            remaining=remaining.slice(line.length).trimStart();
+          });
+          if(remaining)addParagraph(remaining,12.8,C.ink,entry,idx);
+          y=Math.max(y,imageBottom);
+        }else addParagraph(body,12.8,C.ink,entry,idx);
+      }else if(hasImage)y=imageBottom;
     }else{
-      const rawDims=dimMap[entry.id]||{w:4,h:3};
-      const dims={
-        w:Number.isFinite(Number(rawDims.w))&&Number(rawDims.w)>0?Number(rawDims.w):4,
-        h:Number.isFinite(Number(rawDims.h))&&Number(rawDims.h)>0?Number(rawDims.h):3
-      };
-      const aspect=dims.w/dims.h;
-      if(aspect>1.2){
-        const sz=calcImageSize(dims.w,dims.h,CW,82);
-        ensureSpace(sz.h+8);
-        const imgY=y;
-        placeImage(entry.image,M+1,imgY,CW-2,sz.h);
-        y=imgY+sz.h+5;
-        renderText(entry,M,CW,null);
-      }else{
-        const sz=calcImageSize(dims.w,dims.h,78,92);
-        ensureSpace(Math.min(sz.h,45)+12);
-        const imgY=y;
-        const imgX=PW-M-sz.w-1;
-        const textW=CW-sz.w-8;
-        const imgEndY=imgY+sz.h;
-        placeImage(entry.image,imgX,imgY,sz.w,sz.h);
-        renderText(entry,M,textW,imgEndY);
-        y=Math.max(y,imgEndY+4);
+      addLabeledParagraph('Q:',entry.question,C.ink,entry,idx,12.8);
+      addLabeledParagraph('ANS:',entry.correct||entry.answer,C.answer,entry,idx,12.8);
+      addLabeledParagraph('WRONG:',entry.wrong,C.wrong,entry,idx,11.8);
+      if(entry.reason){
+        const reasonLines=doc.splitTextToSize(String(entry.reason),CW-12);
+        const boxH=reasonLines.length*5.7+8;
+        if(y+boxH>CONTENT_BOTTOM)addContinuationPage(entry,idx);
+        fill(C.yellow);stroke(C.line);doc.setLineWidth(0.35);
+        doc.roundedRect(M,y-3,CW,boxH,1.8,1.8,'FD');
+        doc.setFont('helvetica','bold');doc.setFontSize(9.5);textColor(C.red);
+        doc.text('REASON',M+4,y+3);
+        textColor(C.ink);
+        reasonLines.forEach((ln,i)=>doc.text(ln,M+4,y+8+i*5.7));
+        y+=boxH+3;
       }
     }
-    ensureSpace(8);
-    // Manual finite dash segments avoid jsPDF dash-array formatting edge cases.
-    stroke(C.line);doc.setLineWidth(0.28);
-    for(let dx=M;dx<PW-M;dx+=2.4)doc.line(dx,y,Math.min(dx+1.2,PW-M),y);
-    y+=7;
+    if(hasImage)y=Math.max(y,imageBottom);
+    if(y<CONTENT_BOTTOM-2){
+      stroke(C.line);doc.setLineWidth(0.28);
+      for(let dx=M;dx<PW-M;dx+=2.8)line(dx,y,Math.min(dx+1.25,PW-M),y);
+    }
   });
-
   const totalPages=doc.internal.getNumberOfPages();
-  for(let i=1;i<=totalPages;i++){
-    doc.setPage(i);
-    const fx=M,fy=PH-15,fw=CW,fh=7.5;
-    fill(C.ink);doc.roundedRect(fx+0.8,fy+0.9,fw,fh,1.4,1.4,'F');
-    fill(C.white);stroke(C.line);doc.setLineWidth(0.38);
-    doc.roundedRect(fx,fy,fw,fh,1.4,1.4,'FD');
-    doc.setFont('helvetica','bold');doc.setFontSize(7);textColor(C.ink);
-    doc.text('SCALPEL STUDY SQUAD',fx+4,fy+4.8);
-    doc.setFont('courier','normal');doc.setFontSize(6.5);textColor(C.muted);
-    doc.text(sectionName.toUpperCase()+'  |  '+subjectName,fx+fw/2,fy+4.8,{align:'center',maxWidth:fw*0.48});
-    doc.text('PAGE '+i+' / '+totalPages,fx+fw-4,fy+4.8,{align:'right'});
-  }
-
+  for(let p=1;p<=totalPages;p++){doc.setPage(p);drawFooter(p,totalPages);}
   const safePart=value=>String(value||'').normalize('NFKC').replace(/[^a-zA-Z0-9._ -]/g,'').trim().replace(/[\s-]+/g,'_').replace(/_+/g,'_');
   let filenameDate=subtitleExtra;
   if(mode==='daily')filenameDate=document.getElementById(section+'-dl-date')?.value||subtitleExtra;
@@ -3135,14 +3161,13 @@ function generateJsPDF(section,subject,subtitleExtra,mode,data,logo,dimMap,outpu
     const to=document.getElementById(section+'-dl-to')?.value||'';
     if(from&&to)filenameDate=from+'_to_'+to;
   }
-  const safeDate=safePart(filenameDate);
-  const safeSubject=subject==='all'?'All_Subjects':safePart(subject);
-  const filename=safeSubject+'_'+safeDate+'.pdf';
+  const filename=(subject==='all'?'All_Subjects':safePart(subject))+'_'+safePart(filenameDate)+'.pdf';
   if(outputMode==='upload'){
-    uploadGeneratedPdfToDrive(section,subject,filename,doc.output('blob'));
+    const blob=doc.output('blob');
+    uploadGeneratedPdfToDrive(section,subject,filename,blob);
   }else{
     doc.save('SSS_'+safePart(sectionName)+'_'+filename);
-    showToast('✅ PDF downloaded!');
+    showToast('PDF downloaded successfully.');
   }
 }
 
