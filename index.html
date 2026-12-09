@@ -1521,6 +1521,11 @@ textarea{line-height:1.5!important;}
 .contact-guidelines p+p{margin-top:12px;}
 @media(max-width:480px){.contact-admin-card{padding:22px 15px!important;}.contact-guidelines{padding:13px;}.contact-guidelines p{font-size:11px;}}
 
+
+/* Compact download mode tabs: keep all three options on one line. */
+.sub-tabs-nav{display:flex;flex-wrap:nowrap;gap:6px;margin-bottom:14px;width:100%;}
+.sub-tab-btn{flex:1 1 0;min-width:0;padding:7px 6px;font-size:10px;letter-spacing:.35px;white-space:nowrap;text-align:center;}
+@media(max-width:480px){.sub-tabs-nav{gap:4px;margin-bottom:12px;}.sub-tab-btn{padding:7px 3px;font-size:9px;letter-spacing:0;border-width:1px;}}
 </style>
 </head>
 <body>
@@ -2027,8 +2032,9 @@ textarea{line-height:1.5!important;}
   <div class="utility-card saved-filter-card">
     <div class="saved-filter-row">
       <div class="form-group"><label for="savedSectionSelect">Section</label><select id="savedSectionSelect" onchange="renderSavedHistory()"><option value="notes">Notes</option><option value="facts">Facts Salad</option><option value="pyq">Difficult PYQ</option><option value="swt">SWT Checkpoint</option><option value="gt">GT Mistakes</option></select></div>
-      <div class="form-group"><label for="savedDateMode">Date Filter</label><select id="savedDateMode" onchange="toggleSavedDateMode()"><option value="daily">By Date</option><option value="custom">Custom Range</option></select></div>
+      <div class="form-group"><label for="savedDateMode">Date Filter</label><select id="savedDateMode" onchange="toggleSavedDateMode()"><option value="daily">By Date</option><option value="monthly">By Month</option><option value="custom">Custom Date Range</option></select></div>
       <div class="form-group saved-single-date" id="savedSingleDateWrap"><label for="savedDateSelect">Date</label><input type="date" id="savedDateSelect" onchange="renderSavedHistory()"/></div>
+      <div class="form-group saved-month-date" id="savedMonthWrap" hidden><label for="savedMonthSelect">Month and Year</label><input type="month" id="savedMonthSelect" onchange="renderSavedHistory()"/></div>
       <div class="form-group saved-range-date" id="savedRangeFromWrap" hidden><label for="savedFromDate">From Date</label><input type="date" id="savedFromDate" onchange="renderSavedHistory()"/></div>
       <div class="form-group saved-range-date" id="savedRangeToWrap" hidden><label for="savedToDate">To Date</label><input type="date" id="savedToDate" onchange="renderSavedHistory()"/></div>
     </div>
@@ -2413,31 +2419,34 @@ function openUtilityPage(page){
   window.scrollTo({top:0,behavior:'smooth'});
 }
 function toggleSavedDateMode(){
-  const custom=document.getElementById('savedDateMode')?.value==='custom';
+  const mode=document.getElementById('savedDateMode')?.value||'daily';
   const single=document.getElementById('savedSingleDateWrap');
+  const month=document.getElementById('savedMonthWrap');
   const from=document.getElementById('savedRangeFromWrap');
   const to=document.getElementById('savedRangeToWrap');
-  if(single)single.hidden=custom;
-  if(from)from.hidden=!custom;
-  if(to)to.hidden=!custom;
+  if(single)single.hidden=mode!=='daily';
+  if(month)month.hidden=mode!=='monthly';
+  if(from)from.hidden=mode!=='custom';
+  if(to)to.hidden=mode!=='custom';
   renderSavedHistory();
 }
 function renderSavedHistory(){
   const section=document.getElementById('savedSectionSelect')?.value||'notes';
   const mode=document.getElementById('savedDateMode')?.value||'daily';
   const date=document.getElementById('savedDateSelect')?.value||'';
+  const month=document.getElementById('savedMonthSelect')?.value||'';
   const from=document.getElementById('savedFromDate')?.value||'';
   const to=document.getElementById('savedToDate')?.value||'';
   const list=document.getElementById('savedHistoryList');
   const heading=document.getElementById('savedResultsHeading');
   if(!list)return;
   if(mode==='custom'&&from&&to&&from>to){if(heading)heading.textContent=(SECTION_LABELS[section]||section)+' · Invalid date range';list.innerHTML='<div class="no-entries">From Date must be on or before To Date.</div>';return;}
-  const ready=mode==='daily'?!!date:!!(from&&to);
-  const rangeLabel=mode==='daily'?date:(from&&to?from+' – '+to:'Select a date range');
+  const ready=mode==='daily'?!!date:mode==='monthly'?!!month:!!(from&&to);
+  const rangeLabel=mode==='daily'?date:mode==='monthly'?month:(from&&to?from+' – '+to:'Select a date range');
   if(heading)heading.textContent=(SECTION_LABELS[section]||section)+' · '+(rangeLabel||'Select a date');
-  if(!ready){list.innerHTML='<div class="no-entries">'+(mode==='daily'?'Select a date to view entries.':'Select both dates to view entries.')+'</div>';return;}
-  const entries=(DB[section]||[]).filter(e=>mode==='daily'?e.date===date:(e.date>=from&&e.date<=to)).sort((x,y)=>(x.date||'').localeCompare(y.date||'')||String(x.timestamp||'').localeCompare(String(y.timestamp||'')));
-  if(!entries.length){list.innerHTML='<div class="no-entries">No entries found for the selected '+(mode==='daily'?'date.':'date range.')+'</div>';return;}
+  if(!ready){list.innerHTML='<div class="no-entries">'+(mode==='daily'?'Select a date to view entries.':mode==='monthly'?'Select a month and year to view entries.':'Select both dates to view entries.')+'</div>';return;}
+  const entries=(DB[section]||[]).filter(e=>mode==='daily'?e.date===date:mode==='monthly'?e.month===month:(e.date>=from&&e.date<=to)).sort((x,y)=>(x.date||'').localeCompare(y.date||'')||String(x.timestamp||'').localeCompare(String(y.timestamp||'')));
+  if(!entries.length){list.innerHTML='<div class="no-entries">No entries found for the selected '+(mode==='daily'?'date.':mode==='monthly'?'month.':'date range.')+'</div>';return;}
   list.innerHTML=entries.map(e=>{
     const title=section==='notes'?(e.topic||'Note'):(e.question||e.topic||SECTION_LABELS[section]);
     const preview=section==='notes'?e.text:(e.answer||e.correct||'');
@@ -2464,15 +2473,18 @@ function closeSavedEntry(){document.getElementById('entryReaderOverlay').classLi
 function downloadSavedHistoryPDF(){
   const section=document.getElementById('savedSectionSelect').value;
   const mode=document.getElementById('savedDateMode')?.value||'daily';
-  const subjectSelect=document.getElementById(section+'-dl-subject-'+(mode==='daily'?'daily':'custom'));
+  const suffix=mode==='daily'?'daily':mode==='monthly'?'monthly':'custom';
+  const subjectSelect=document.getElementById(section+'-dl-subject-'+suffix);
   if(!subjectSelect){showToast('PDF controls unavailable for this section.','error');return;}
   subjectSelect.value='all';
   if(mode==='daily'){
     const date=document.getElementById('savedDateSelect').value;
     if(!date){showToast('Please select a date.','error');return;}
-    const input=document.getElementById(section+'-dl-date');
-    if(!input){showToast('PDF controls unavailable for this section.','error');return;}
-    input.value=date;downloadPDF(section,'daily');
+    document.getElementById(section+'-dl-date').value=date;downloadPDF(section,'daily');
+  }else if(mode==='monthly'){
+    const month=document.getElementById('savedMonthSelect').value;
+    if(!month){showToast('Please select a month and year.','error');return;}
+    document.getElementById(section+'-dl-month').value=month;downloadPDF(section,'monthly');
   }else{
     const from=document.getElementById('savedFromDate').value;
     const to=document.getElementById('savedToDate').value;
