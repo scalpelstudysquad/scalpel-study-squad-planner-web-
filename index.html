@@ -1240,6 +1240,104 @@ input::placeholder,textarea::placeholder{color:#99948a!important;}
 [data-theme="dark"] .mobile-doctor-btn{background:#35302a!important;color:#eee8dc!important;border-color:#8b8580!important;box-shadow:3px 3px 0 #090a0c!important;}
 [data-theme="dark"] .doc-name-text{color:#eee8dc!important;}
 
+
+/* FINAL UX POLISH — calmer hierarchy, same features */
+.advice-banner{
+  align-items:center!important;gap:12px!important;
+  padding:11px 14px!important;margin-bottom:14px!important;
+  background:#F5E7A8!important;border:2px solid #252733!important;
+  border-left:6px solid #B63832!important;border-radius:5px!important;
+  box-shadow:4px 4px 0 rgba(32,35,45,.16)!important;
+}
+.advice-icon{font-size:22px!important;}
+.advice-title{font-size:12px!important;letter-spacing:1.1px!important;margin-bottom:3px!important;color:#A8322D!important;}
+.advice-text{font-size:13px!important;line-height:1.45!important;color:#34343A!important;}
+.advice-text strong{color:#A8322D!important;}
+.card{margin-bottom:16px!important;}
+.card-title{margin-bottom:14px!important;padding-bottom:9px!important;letter-spacing:1.1px!important;}
+.form-group{gap:5px!important;margin-bottom:12px!important;}
+.form-row{gap:12px!important;}
+select,input[type="text"],textarea,input[type="date"],input[type="month"]{padding:10px 12px!important;}
+textarea{line-height:1.5!important;}
+.img-upload-area{
+  padding:12px 14px!important;border-width:1.5px!important;
+  border-style:dashed!important;background:#FBF8F0!important;
+  border-color:#B8AD9D!important;border-radius:4px!important;
+}
+.img-upload-area:hover{background:#F5F0E5!important;border-color:#B63832!important;}
+.img-upload-text{font-size:11px!important;line-height:1.45!important;color:#69645D!important;}
+.img-upload-text strong{color:#A8322D!important;font-size:12px!important;}
+.img-preview{max-height:150px!important;margin-top:8px!important;}
+.download-controls{
+  gap:10px!important;padding:12px!important;margin-bottom:14px!important;
+  background:#F5F0E5!important;border:1px solid #D8D0C2!important;
+}
+.download-controls .form-group{min-width:135px!important;}
+.entries-list{margin-top:18px!important;}
+.entries-list h3{margin-bottom:10px!important;letter-spacing:1.3px!important;}
+.entry-item{
+  padding:12px 13px!important;gap:10px!important;margin-bottom:8px!important;
+  border:1px solid #DED8CC!important;border-left:4px solid #B63832!important;
+  border-radius:4px!important;box-shadow:2px 2px 0 rgba(32,35,45,.08)!important;
+}
+.entry-item:hover{transform:none!important;box-shadow:3px 3px 0 rgba(32,35,45,.12)!important;}
+.entry-meta{font-size:10px!important;line-height:1.4!important;}
+.entry-text{line-height:1.55!important;}
+.entry-img{width:68px!important;height:62px!important;}
+.danger-zone{margin-top:24px!important;margin-bottom:24px!important;}
+.danger-card{
+  display:block!important;padding:0!important;overflow:hidden!important;
+  background:#FBF7EF!important;border:1px solid #D9CFC0!important;
+  border-left:4px solid #B63832!important;border-radius:4px!important;
+  box-shadow:none!important;
+}
+.danger-summary{
+  display:flex!important;align-items:center!important;gap:12px!important;
+  padding:13px 15px!important;cursor:pointer!important;list-style:none!important;
+}
+.danger-summary::-webkit-details-marker{display:none!important;}
+.danger-summary .danger-title{margin:0!important;font-size:12px!important;letter-spacing:1.1px!important;}
+.danger-summary-hint{font-family:'IBM Plex Mono',monospace!important;font-size:10px!important;color:#77736B!important;flex:1!important;}
+.danger-chevron{font-size:19px!important;color:#B63832!important;font-weight:700!important;}
+.danger-card[open] .danger-chevron{transform:rotate(45deg)!important;}
+.danger-content{padding:0 15px 15px!important;border-top:1px solid #E4DCCE!important;}
+.danger-content .danger-desc{margin:12px 0!important;font-size:12px!important;line-height:1.5!important;color:#615B53!important;}
+.danger-actions{gap:8px!important;}
+.danger-actions .btn{box-shadow:none!important;}
+[data-theme="dark"] .advice-banner{background:#393323!important;border-color:#79705B!important;border-left-color:#C65A50!important;}
+[data-theme="dark"] .advice-title,[data-theme="dark"] .advice-text strong{color:#E18A7E!important;}
+[data-theme="dark"] .advice-text{color:#F0E8D9!important;}
+[data-theme="dark"] .img-upload-area{background:#25262A!important;border-color:#6C665C!important;}
+[data-theme="dark"] .img-upload-text{color:#D0C8BA!important;}
+[data-theme="dark"] .img-upload-text strong{color:#E18A7E!important;}
+[data-theme="dark"] .download-controls{background:#25262A!important;border-color:#514C45!important;}
+[data-theme="dark"] .entry-item{background:#24262B!important;border-color:#514C45!important;border-left-color:#C65A50!important;}
+[data-theme="dark"] .danger-card{background:#272421!important;border-color:#62554C!important;border-left-color:#C65A50!important;}
+[data-theme="dark"] .danger-summary-hint,[data-theme="dark"] .danger-content .danger-desc{color:#D1C7B9!important;}
+[data-theme="dark"] .danger-content{border-top-color:#51483F!important;}
+@media(max-width:600px){
+ .tabs-wrapper{padding:0 5px!important;}
+ .tabs-nav{justify-content:flex-start!important;}
+ .tab-btn{padding:12px 11px!important;font-size:10px!important;letter-spacing:.65px!important;}
+ .advice-banner{gap:9px!important;padding:10px 11px!important;margin-bottom:12px!important;}
+ .advice-icon{font-size:19px!important;}
+ .advice-title{font-size:11px!important;letter-spacing:.8px!important;}
+ .advice-text{font-size:12px!important;line-height:1.4!important;}
+ .card{padding:15px!important;margin-bottom:13px!important;}
+ .card-title{font-size:13px!important;margin-bottom:12px!important;}
+ .form-row{grid-template-columns:1fr!important;gap:0!important;}
+ .form-group{margin-bottom:11px!important;}
+ .img-upload-area{padding:10px!important;}
+ .download-controls{gap:8px!important;padding:10px!important;}
+ .download-controls .form-group{min-width:calc(50% - 6px)!important;flex:1 1 calc(50% - 6px)!important;}
+ .download-controls .btn{width:100%!important;justify-content:center!important;}
+ .entry-item{padding:10px!important;gap:8px!important;}
+ .entry-img{width:58px!important;height:54px!important;}
+ .danger-summary{gap:8px!important;padding:11px!important;}
+ .danger-summary-hint{font-size:9px!important;}
+ .danger-actions .btn{font-size:10px!important;padding:8px 10px!important;}
+}
+
 </style>
 </head>
 <body>
@@ -1685,18 +1783,24 @@ input::placeholder,textarea::placeholder{color:#99948a!important;}
 
 <!-- ── DANGER ZONE ── -->
 <div class="danger-zone">
-  <div class="danger-card">
-    <div class="danger-title">⚠ Danger Zone</div>
-    <p class="danger-desc">Permanently delete your data stored in this browser. This action cannot be undone.</p>
-    <div class="danger-actions">
-      <button class="btn btn-danger btn-sm" onclick="confirmDelete('notes')">🗑 Delete Notes</button>
-      <button class="btn btn-danger btn-sm" onclick="confirmDelete('facts')">🗑 Delete Facts</button>
-      <button class="btn btn-danger btn-sm" onclick="confirmDelete('pyq')">🗑 Delete PYQs</button>
-      <button class="btn btn-danger btn-sm" onclick="confirmDelete('swt')">🗑 Delete SWT</button>
-      <button class="btn btn-danger btn-sm" onclick="confirmDelete('gt')">🗑 Delete GT</button>
-      <button class="btn btn-danger" onclick="confirmDelete('all')" style="background:#7f1d1d;">💀 Delete ALL Data</button>
+  <details class="danger-card">
+    <summary class="danger-summary">
+      <span class="danger-title">⚠ Danger Zone</span>
+      <span class="danger-summary-hint">Data deletion options · Expand only when needed</span>
+      <span class="danger-chevron" aria-hidden="true">＋</span>
+    </summary>
+    <div class="danger-content">
+      <p class="danger-desc">Permanently delete your data stored in this browser. This action cannot be undone.</p>
+      <div class="danger-actions">
+        <button class="btn btn-danger btn-sm" onclick="confirmDelete('notes')">🗑 Delete Notes</button>
+        <button class="btn btn-danger btn-sm" onclick="confirmDelete('facts')">🗑 Delete Facts</button>
+        <button class="btn btn-danger btn-sm" onclick="confirmDelete('pyq')">🗑 Delete PYQs</button>
+        <button class="btn btn-danger btn-sm" onclick="confirmDelete('swt')">🗑 Delete SWT</button>
+        <button class="btn btn-danger btn-sm" onclick="confirmDelete('gt')">🗑 Delete GT</button>
+        <button class="btn btn-danger" onclick="confirmDelete('all')" style="background:#7f1d1d;">💀 Delete ALL Data</button>
+      </div>
     </div>
-  </div>
+  </details>
 </div>
 
 <!-- ── PWA INSTALL ── -->
