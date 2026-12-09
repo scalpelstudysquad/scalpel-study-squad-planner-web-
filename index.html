@@ -2441,7 +2441,7 @@ function renderSavedHistory(){
   list.innerHTML=entries.map(e=>{
     const title=section==='notes'?(e.topic||'Note'):(e.question||e.topic||SECTION_LABELS[section]);
     const preview=section==='notes'?e.text:(e.answer||e.correct||'');
-    return '<button class="saved-history-item" type="button" onclick="openSavedEntry(\\''+section+'\\','+e.id+')"><span class="saved-history-item-title">'+escHtml(title)+'</span><span class="saved-history-item-preview">'+escHtml(preview).slice(0,180)+'</span><span class="saved-history-item-meta">'+escHtml([e.subject,e.displayTime,e.exam,e.year].filter(Boolean).join(' · '))+'</span><span class="saved-history-open">Open ›</span></button>';
+    return '<button class="saved-history-item" type="button" onclick="openSavedEntry(&quot;'+section+'&quot;,'+e.id+')"><span class="saved-history-item-title">'+escHtml(title)+'</span><span class="saved-history-item-preview">'+escHtml(preview).slice(0,180)+'</span><span class="saved-history-item-meta">'+escHtml([e.subject,e.displayTime,e.exam,e.year].filter(Boolean).join(' · '))+'</span><span class="saved-history-open">Open ›</span></button>';
   }).join('');
 }
 function openSavedEntry(section,id){
