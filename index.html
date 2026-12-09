@@ -883,6 +883,119 @@ input::placeholder,textarea::placeholder{color:#99948a!important;}
 [data-theme="dark"] .advice-text{color:#f5f1e6;}
 [data-theme="dark"] .advice-text strong{color:#ff9a8f;}
 
+
+/* ============================================================
+   SCALPEL STUDY SQUAD — TOP SECTION FULL ZEBRA REVAMP
+   Replace remaining legacy blue surfaces across the interface.
+============================================================ */
+/* Global legacy theme tokens: no blue palette in either theme. */
+:root{
+  --md-primary:#b63832;--md-primary-l:#b63832;--md-primary-ll:#d36a5f;
+  --md-lb-900:#982d29;--md-lb-700:#b63832;--md-lb-500:#b63832;
+  --md-lb-300:#d36a5f;--md-lb-100:#f4e6a8;--md-lb-50:#fff8e8;
+  --md-navy-900:#20232d;--md-navy-800:#292b33;--md-navy-700:#343640;
+  --md-navy-600:#45464a;--md-navy-500:#5a5751;--md-navy-400:#77736b;
+  --md-white:#fffdf7;--md-offwhite:#f5f1e6;--md-surface1:#eee8d9;
+  --md-green:#536b4c;--md-green-l:#6c805b;
+  --accent:#b63832;--accent-dim:#982d29;
+  --text-secondary:#45464a;--text-muted:#77736b;
+  --border:#20232d;--border-light:#b9b4a8;
+  --tab-active:#fffdf7;--tab-indicator:#b63832;
+  --header-bg:#fffdf7;--header-border:#20232d;
+  --advisory-bg:#f4e6a8;
+}
+[data-theme="light"]{
+  --bg-primary:#f5f1e6;--bg-secondary:#eee8d9;--bg-card:#fffdf7;
+  --bg-input:#fffdf7;--border:#20232d;--border-light:#b9b4a8;
+  --accent:#b63832;--accent-dim:#982d29;--text-primary:#20232d;
+  --text-secondary:#45464a;--text-muted:#77736b;--tab-active:#fffdf7;
+  --header-bg:#fffdf7;--header-border:#20232d;--section-card-bg:#fffdf7;
+  --section-text:#20232d;--subtitle-color:#45464a;--tab-indicator:#b63832;
+  --input-label:#45464a;--popover-bg:#fffdf7;--advisory-bg:#f4e6a8;
+}
+/* Rebuild the complete slideshow zone as an editorial paper panel. */
+.slideshow-section{
+  background:#eee8d9!important;
+  border-top:2px solid #20232d;border-bottom:2px solid #20232d;
+  padding:26px 18px 24px;
+}
+.slideshow-section h2{
+  color:#20232d!important;
+  font-family:'Barlow Condensed','Inter',sans-serif;
+  font-size:clamp(22px,3vw,28px);font-weight:900;
+  letter-spacing:.4px;text-transform:uppercase;
+  margin:0 0 17px;
+}
+.slideshow-container{max-width:920px;}
+.slide-card{
+  min-height:150px;padding:28px 30px;
+  background:#fffdf7!important;color:#20232d!important;
+  border:2px solid #20232d;border-radius:3px;
+  box-shadow:5px 5px 0 rgba(32,35,45,.16);
+}
+.slide-card::before{display:none!important;}
+.slide-badge,.slide-answer{color:#b63832!important;}
+.slide-subject,.slide-question{color:#20232d!important;}
+.slide-image{border:2px solid #20232d;border-radius:2px;box-shadow:3px 3px 0 rgba(32,35,45,.12);}
+.slide-empty{color:#77736b!important;}
+.slide-nav{gap:14px;margin-top:17px;}
+.slide-btn{
+  width:42px;height:42px;border:2px solid #20232d!important;
+  border-radius:2px!important;background:#20232d!important;
+  color:#fffdf7!important;box-shadow:3px 3px 0 rgba(32,35,45,.18);
+}
+.slide-btn:hover{background:#b63832!important;color:#fffdf7!important;}
+.slide-counter{color:#45464a!important;font-family:'IBM Plex Mono',monospace;}
+/* Navigation becomes a charcoal strip with red active state. */
+.tabs-wrapper{
+  background:#20232d!important;border-top:2px solid #20232d;
+  border-bottom:2px solid #20232d;box-shadow:none!important;
+}
+.tabs-nav{background:#20232d;}
+.tab-btn{
+  color:#eee8d9!important;background:transparent!important;
+  border-right:1px solid rgba(255,255,255,.18)!important;
+  border-bottom:0!important;
+}
+.tab-btn:hover,.tab-btn.active{
+  color:#fffdf7!important;background:#b63832!important;
+}
+.tab-btn::after{display:none!important;}
+/* Neutralise remaining blue legacy components elsewhere in the app. */
+[data-theme="light"] .advisory-bar{background:#f4e6a8!important;color:#20232d!important;border-color:#20232d!important;}
+.advisory-bar strong,[data-theme="light"] .advisory-bar strong{color:#982d29!important;}
+[data-theme="light"] .slide-card{background:#fffdf7!important;}
+[data-theme="light"] .slide-btn:hover{background:#b63832!important;}
+[data-theme="light"] .card-title{color:#20232d!important;border-bottom-color:#20232d!important;}
+[data-theme="light"] .slideshow-section{background:#eee8d9!important;}
+[data-theme="light"] .slideshow-section h2{color:#20232d!important;}
+[data-theme="light"] .tab-btn{color:#eee8d9!important;}
+[data-theme="light"] .tab-btn.active{color:#fffdf7!important;}
+[data-theme="light"] .name-circle.has-name{background:#b63832!important;color:#fffdf7!important;}
+[data-theme="light"] .name-popover-prefix{background:#f4e6a8!important;color:#982d29!important;}
+[data-theme="light"] .advice-banner{background:#f4e6a8!important;border-color:#20232d!important;border-left-color:#b63832!important;}
+[data-theme="light"] .advice-title{color:#b63832!important;}
+[data-theme="light"] .advice-text{color:#45464a!important;}
+[data-theme="light"] .advice-text strong{color:#982d29!important;}
+[data-theme="light"] .badge-silly{background:#eee8d9!important;color:#45464a!important;border-color:#77736b!important;}
+[data-theme="light"] .pwa-install-card{background:#fffdf7!important;border-color:#20232d!important;}
+[data-theme="light"] .pwa-install-card::before{background:#b63832!important;}
+[data-theme="dark"] .slideshow-section{background:#222421!important;border-color:#e9e2d3!important;}
+[data-theme="dark"] .slideshow-section h2{color:#f5f1e6!important;}
+[data-theme="dark"] .slide-card{background:#242622!important;color:#f5f1e6!important;border-color:#e9e2d3!important;}
+[data-theme="dark"] .slide-subject,[data-theme="dark"] .slide-question{color:#f5f1e6!important;}
+[data-theme="dark"] .slide-empty,[data-theme="dark"] .slide-counter{color:#d2cbbb!important;}
+[data-theme="dark"] .slide-btn{background:#f5f1e6!important;color:#20232d!important;border-color:#e9e2d3!important;}
+[data-theme="dark"] .tabs-wrapper,[data-theme="dark"] .tabs-nav{background:#0f100f!important;}
+[data-theme="dark"] .tab-btn{color:#eee8d9!important;}
+[data-theme="dark"] .tab-btn.active,[data-theme="dark"] .tab-btn:hover{background:#b63832!important;color:#fffdf7!important;}
+@media(max-width:599px){
+  .slideshow-section{padding:18px 12px 20px;}
+  .slide-card{min-height:112px;padding:18px 14px;}
+  .slideshow-section h2{font-size:21px;}
+  .tab-btn{font-size:11px;padding:13px 12px;}
+}
+
 </style>
 </head>
 <body>
