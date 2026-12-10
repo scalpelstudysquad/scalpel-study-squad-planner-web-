@@ -483,6 +483,11 @@ select option{background:var(--bg-card);color:var(--text-primary);}
 .img-upload-text strong{color:var(--accent);font-weight:700;}
 [data-theme="light"] .img-upload-text strong{color:#1565C0;}
 .img-preview{max-width:100%;max-height:120px;border-radius:var(--radius-sm);margin-top:10px;display:none;box-shadow:var(--elev-2);}
+.image-action-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.image-camera-btn{display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border:1px solid var(--accent);border-radius:var(--radius-sm);background:var(--bg-card);color:var(--text-primary);font:700 12px 'Roboto',sans-serif;cursor:pointer}
+.image-camera-btn:active{transform:scale(.97)}
+.image-action-hint{font-size:11px;color:var(--text-muted)}
+
 
 /* ============================================================
    BUTTONS
@@ -1697,11 +1702,16 @@ textarea{line-height:1.5!important;}
         <textarea id="notes-text" placeholder="Type your notes here..." rows="5"></textarea>
       </div>
       <div class="form-group">
-        <label>Image (max 2 MB — auto-compressed)</label>
+        <label>Image (max 8 MB — auto-compressed)</label>
         <div class="img-upload-area">
           <input type="file" accept="image/*" id="notes-img-input" onchange="handleImageUpload(this,'notes-img-preview','notes-img-data','notes-compress-status')"/>
-          <div class="img-upload-text"><strong>Click to upload</strong> or drag &amp; drop<br/><span>PNG, JPG, WEBP — max 2 MB · Auto-compressed for storage</span></div>
+          <div class="img-upload-text"><strong>Click to upload</strong> or drag &amp; drop<br/><span>PNG, JPG, WEBP — max 8 MB · Auto-compressed for storage</span></div>
           <img id="notes-img-preview" class="img-preview"/>
+        </div>
+        <div class="image-action-row">
+          <button type="button" class="image-camera-btn" onclick="document.getElementById('notes-camera-input').click()" aria-label="Take photo with camera">📷 Take Photo</button>
+          <input type="file" id="notes-camera-input" accept="image/*" capture="environment" hidden onchange="handleImageUpload(this,'notes-img-preview','notes-img-data','notes-compress-status')"/>
+          <span class="image-action-hint">or use the box above to choose from gallery</span>
         </div>
         <span class="compress-status" id="notes-compress-status"></span>
         <input type="hidden" id="notes-img-data"/>
@@ -1779,11 +1789,16 @@ textarea{line-height:1.5!important;}
         <textarea id="facts-answer" placeholder="Enter answer or fact..." rows="3"></textarea>
       </div>
       <div class="form-group">
-        <label>Image (max 2 MB — auto-compressed)</label>
+        <label>Image (max 8 MB — auto-compressed)</label>
         <div class="img-upload-area">
           <input type="file" accept="image/*" id="facts-img-input" onchange="handleImageUpload(this,'facts-img-preview','facts-img-data','facts-compress-status')"/>
-          <div class="img-upload-text"><strong>Click to upload</strong> or drag &amp; drop<br/><span>PNG, JPG, WEBP — max 2 MB · Auto-compressed for storage</span></div>
+          <div class="img-upload-text"><strong>Click to upload</strong> or drag &amp; drop<br/><span>PNG, JPG, WEBP — max 8 MB · Auto-compressed for storage</span></div>
           <img id="facts-img-preview" class="img-preview"/>
+        </div>
+        <div class="image-action-row">
+          <button type="button" class="image-camera-btn" onclick="document.getElementById('facts-camera-input').click()" aria-label="Take photo with camera">📷 Take Photo</button>
+          <input type="file" id="facts-camera-input" accept="image/*" capture="environment" hidden onchange="handleImageUpload(this,'facts-img-preview','facts-img-data','facts-compress-status')"/>
+          <span class="image-action-hint">or use the box above to choose from gallery</span>
         </div>
         <span class="compress-status" id="facts-compress-status"></span>
         <input type="hidden" id="facts-img-data"/>
@@ -1876,11 +1891,16 @@ textarea{line-height:1.5!important;}
         </div>
       </div>
       <div class="form-group">
-        <label>Image (max 2 MB — auto-compressed)</label>
+        <label>Image (max 8 MB — auto-compressed)</label>
         <div class="img-upload-area">
           <input type="file" accept="image/*" id="pyq-img-input" onchange="handleImageUpload(this,'pyq-img-preview','pyq-img-data','pyq-compress-status')"/>
-          <div class="img-upload-text"><strong>Click to upload</strong> or drag &amp; drop<br/><span>PNG, JPG, WEBP — max 2 MB · Auto-compressed for storage</span></div>
+          <div class="img-upload-text"><strong>Click to upload</strong> or drag &amp; drop<br/><span>PNG, JPG, WEBP — max 8 MB · Auto-compressed for storage</span></div>
           <img id="pyq-img-preview" class="img-preview"/>
+        </div>
+        <div class="image-action-row">
+          <button type="button" class="image-camera-btn" onclick="document.getElementById('pyq-camera-input').click()" aria-label="Take photo with camera">📷 Take Photo</button>
+          <input type="file" id="pyq-camera-input" accept="image/*" capture="environment" hidden onchange="handleImageUpload(this,'pyq-img-preview','pyq-img-data','pyq-compress-status')"/>
+          <span class="image-action-hint">or use the box above to choose from gallery</span>
         </div>
         <span class="compress-status" id="pyq-compress-status"></span>
         <input type="hidden" id="pyq-img-data"/>
@@ -1961,11 +1981,16 @@ textarea{line-height:1.5!important;}
         </div>
       </div>
       <div class="form-group">
-        <label>Image (max 2 MB — auto-compressed)</label>
+        <label>Image (max 8 MB — auto-compressed)</label>
         <div class="img-upload-area">
           <input type="file" accept="image/*" id="swt-img-input" onchange="handleImageUpload(this,'swt-img-preview','swt-img-data','swt-compress-status')"/>
-          <div class="img-upload-text"><strong>Click to upload</strong> or drag &amp; drop<br/><span>PNG, JPG, WEBP — max 2 MB · Auto-compressed for storage</span></div>
+          <div class="img-upload-text"><strong>Click to upload</strong> or drag &amp; drop<br/><span>PNG, JPG, WEBP — max 8 MB · Auto-compressed for storage</span></div>
           <img id="swt-img-preview" class="img-preview"/>
+        </div>
+        <div class="image-action-row">
+          <button type="button" class="image-camera-btn" onclick="document.getElementById('swt-camera-input').click()" aria-label="Take photo with camera">📷 Take Photo</button>
+          <input type="file" id="swt-camera-input" accept="image/*" capture="environment" hidden onchange="handleImageUpload(this,'swt-img-preview','swt-img-data','swt-compress-status')"/>
+          <span class="image-action-hint">or use the box above to choose from gallery</span>
         </div>
         <span class="compress-status" id="swt-compress-status"></span>
         <input type="hidden" id="swt-img-data"/>
@@ -2053,11 +2078,16 @@ textarea{line-height:1.5!important;}
         </div>
       </div>
       <div class="form-group">
-        <label>Image (max 2 MB — auto-compressed)</label>
+        <label>Image (max 8 MB — auto-compressed)</label>
         <div class="img-upload-area">
           <input type="file" accept="image/*" id="gt-img-input" onchange="handleImageUpload(this,'gt-img-preview','gt-img-data','gt-compress-status')"/>
-          <div class="img-upload-text"><strong>Click to upload</strong> or drag &amp; drop<br/><span>PNG, JPG, WEBP — max 2 MB · Auto-compressed for storage</span></div>
+          <div class="img-upload-text"><strong>Click to upload</strong> or drag &amp; drop<br/><span>PNG, JPG, WEBP — max 8 MB · Auto-compressed for storage</span></div>
           <img id="gt-img-preview" class="img-preview"/>
+        </div>
+        <div class="image-action-row">
+          <button type="button" class="image-camera-btn" onclick="document.getElementById('gt-camera-input').click()" aria-label="Take photo with camera">📷 Take Photo</button>
+          <input type="file" id="gt-camera-input" accept="image/*" capture="environment" hidden onchange="handleImageUpload(this,'gt-img-preview','gt-img-data','gt-compress-status')"/>
+          <span class="image-action-hint">or use the box above to choose from gallery</span>
         </div>
         <span class="compress-status" id="gt-compress-status"></span>
         <input type="hidden" id="gt-img-data"/>
@@ -2644,7 +2674,7 @@ function compressImage(dataUrl, callback){
 function handleImageUpload(input,previewId,dataId,statusId){
   const file=input.files[0];
   if(!file)return;
-  if(file.size>2097152){showToast('❌ Image too large. Max 2 MB allowed.','error');input.value='';return;}
+  if(file.size>8*1024*1024){showToast('❌ Image too large. Max 8 MB allowed.','error');input.value='';return;}
   const statusEl=document.getElementById(statusId);
   if(statusEl){statusEl.textContent='⏳ Compressing...';statusEl.classList.add('visible');}
   const reader=new FileReader();
