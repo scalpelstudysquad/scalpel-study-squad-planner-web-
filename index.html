@@ -3827,11 +3827,9 @@ async function uploadGeneratedPdfToDrive(section,subject,filename,blob){
     await uploadDriveFile(filename,subjectFolder,blob,'application/pdf');
     setDriveStatus('PDF uploaded: 20th Notebook / '+sectionName+' / '+subjectName+' / '+filename,'connected');
     showPdfFeedback('uploaded', filename+' is now in your Google Drive.');
-    showToast('PDF uploaded to Google Drive.');
   }catch(error){
     setDriveStatus('PDF upload failed: '+error.message,'error');
     showPdfFeedback('error', error.message||'The PDF could not be uploaded.');
-    showToast('PDF upload failed: '+error.message,'error');
   }
 }
 async function disconnectGoogleDrive(){
