@@ -147,7 +147,7 @@ function build(){let all=[];entries.forEach((e,i)=>all.push(...renderEntry(e,i))
       return;
     }
     doc.save(filename);
-    showToast('PDF downloaded successfully.');
+    showPdfFeedback('success',filename+' · Check your Downloads folder.');
   }
   const legacyDownloadPDF=window.downloadPDF;
   window.downloadPDF=async function(section,mode,outputMode='download'){
@@ -180,12 +180,14 @@ function build(){let all=[];entries.forEach((e,i)=>all.push(...renderEntry(e,i))
     });
     if(mode==='custom')data.sort((x,y)=>(x.date||'').localeCompare(y.date||'')||String(x.timestamp||'').localeCompare(String(y.timestamp||'')));
     if(!data.length){showToast('❌ No entries found for '+(subject==='all'?'all subjects':subject)+' in '+subtitleExtra+'.','error');return;}
-    showToast('⏳ Generating PDF...');
+    showPdfFeedback('generating','Preparing '+data.length+' entr'+(data.length===1?'y':'ies')+' for your revision report…');
     try{
+      // Paint the new feedback panel before the HTML-to-canvas rendering work begins.
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
       await renderNotebookPdf(section,subject,subtitleExtra,data,mode,outputMode);
     }catch(error){
       console.error('Redesigned PDF generation failed:',error,error?.stack);
-      showToast('PDF generation failed: '+(error?.message||String(error)),'error');
+      showPdfFeedback('error',error?.message||'The PDF could not be generated.');
     }
   };
   window.addEventListener('beforeunload',()=>root.remove(),{once:true});
