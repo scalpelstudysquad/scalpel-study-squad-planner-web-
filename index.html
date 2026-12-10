@@ -1656,13 +1656,17 @@ textarea{line-height:1.5!important;}
 .sss-pdf-feedback-track span{display:block;width:38%;height:100%;border-radius:9px;background:var(--accent);animation:sssPdfProgress 1.25s ease-in-out infinite;}
 #sssPdfFeedback[data-state="uploading"] .sss-pdf-feedback-track span{background:var(--md-green-l);}
 #sssPdfFeedback[data-state="success"] .sss-pdf-feedback-track,#sssPdfFeedback[data-state="error"] .sss-pdf-feedback-track{display:none;}
-.sss-pdf-sheet{transform-origin:50% 50%;animation:sssPdfSheet .9s ease-in-out infinite alternate;}
-.sss-pdf-check{stroke-dasharray:24;stroke-dashoffset:24;animation:sssPdfCheck .42s ease-out .08s forwards;}
-.sss-pdf-cloud{transform-origin:center;animation:sssPdfCloud 1.2s ease-in-out infinite;}
-@keyframes sssPdfProgress{0%{transform:translateX(-110%)}100%{transform:translateX(300%)}}
-@keyframes sssPdfSheet{from{transform:translateY(1px)}to{transform:translateY(-2px)}}
+.sss-pdf-sheet{transform-box:fill-box;transform-origin:50% 50%;animation:sssPdfSheet .72s cubic-bezier(.45,0,.55,1) infinite alternate;}
+.sss-pdf-check{stroke-dasharray:24;stroke-dashoffset:24;animation:sssPdfCheck .48s cubic-bezier(.2,.8,.2,1) .08s forwards;}
+.sss-pdf-cloud{transform-box:fill-box;transform-origin:center;animation:sssPdfCloud .9s ease-in-out infinite;}
+#sssPdfFeedback.is-visible .sss-pdf-feedback-icon{animation:sssPdfIconPop .48s cubic-bezier(.2,.9,.3,1) both;}
+#sssPdfFeedback[data-state="generating"] .sss-pdf-feedback-icon,#sssPdfFeedback[data-state="uploading"] .sss-pdf-feedback-icon{animation:sssPdfIconPulse 1.1s ease-in-out infinite alternate;}
+@keyframes sssPdfProgress{0%{transform:translateX(-115%)}100%{transform:translateX(310%)}}
+@keyframes sssPdfSheet{from{transform:translateY(3px) rotate(-3deg)}to{transform:translateY(-4px) rotate(3deg)}}
 @keyframes sssPdfCheck{to{stroke-dashoffset:0}}
-@keyframes sssPdfCloud{0%,100%{transform:translateY(1px)}50%{transform:translateY(-2px)}}
+@keyframes sssPdfCloud{0%,100%{transform:translateY(3px) scale(.96)}50%{transform:translateY(-3px) scale(1.04)}}
+@keyframes sssPdfIconPop{0%{transform:scale(.72) rotate(-8deg)}70%{transform:scale(1.12) rotate(3deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes sssPdfIconPulse{from{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 0%,transparent);transform:scale(1)}to{box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 15%,transparent);transform:scale(1.045)}}
 @media(prefers-reduced-motion:reduce){#sssPdfFeedback,.sss-pdf-sheet,.sss-pdf-check,.sss-pdf-cloud,.sss-pdf-feedback-track span{animation:none!important;transition:none!important}.sss-pdf-check{stroke-dashoffset:0}}
 </style>
 </head>
@@ -2920,6 +2924,8 @@ async function downloadPDF(section,mode,outputMode='download'){
   if(mode==='custom')data.sort((x,y)=>(x.date||'').localeCompare(y.date||'')||String(x.timestamp||'').localeCompare(String(y.timestamp||'')));
   if(!data.length){showToast('❌ No entries found for '+(subject==='all'?'all subjects':subject)+' in '+subtitleExtra+'.','error');return;}
   showPdfFeedback('generating', 'Preparing '+data.length+' entr'+(data.length===1?'y':'ies')+' for your revision report…');
+  // Let the browser paint the feedback panel before the synchronous PDF layout/render pass.
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   const dimMap={};
   try{
     await Promise.all(data.filter(e=>e.image).map(async e=>{
