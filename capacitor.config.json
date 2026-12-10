@@ -1,0 +1,9 @@
+{
+  "appId": "com.scalpelstudysquad.twentynotebook",
+  "appName": "20th Notebook",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false
+  }
+}
