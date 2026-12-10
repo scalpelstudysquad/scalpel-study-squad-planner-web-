@@ -1617,6 +1617,24 @@ textarea{line-height:1.5!important;}
   .header{grid-template-columns:40px minmax(0,1fr) 72px}
   .sss-header-tools{gap:4px!important}
 }
+/* Header control alignment: keep Drive sync and theme controls together in a stable right column. */
+.sss-app-header{grid-template-columns:48px minmax(0,1fr) auto!important;align-items:center!important;}
+.sss-app-header .menu-trigger{grid-column:1;grid-row:1;justify-self:start;align-self:center;}
+.sss-app-header .sss-centered-brand{grid-column:2;grid-row:1;justify-self:center;align-self:center;}
+.sss-app-header .sss-header-tools{grid-column:3;grid-row:1;justify-self:end;align-self:center!important;padding:0!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-end!important;gap:8px!important;min-width:88px;}
+.sss-app-header .drive-sync-indicator,.sss-app-header .theme-emoji-btn{width:40px!important;height:40px!important;min-width:40px!important;flex:0 0 40px!important;margin:0!important;align-self:center!important;border:1px solid var(--border)!important;border-radius:50%!important;background:var(--bg-input)!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;}
+.sss-app-header .drive-sync-indicator span{width:10px;height:10px;}
+.sss-app-header .theme-emoji-btn{font-size:20px!important;line-height:1!important;color:var(--text-primary)!important;}
+@media(max-width:599px) and (orientation:portrait){
+  .sss-app-header{grid-template-columns:40px minmax(0,1fr) auto!important;padding-left:12px!important;padding-right:12px!important;}
+  .sss-app-header .sss-header-tools{gap:6px!important;min-width:82px;}
+  .sss-app-header .drive-sync-indicator,.sss-app-header .theme-emoji-btn{width:36px!important;height:36px!important;min-width:36px!important;flex-basis:36px!important;}
+}
+@media(max-width:380px){
+  .sss-app-header{grid-template-columns:36px minmax(0,1fr) auto!important;}
+  .sss-app-header .sss-header-tools{gap:4px!important;min-width:76px;}
+  .sss-app-header .drive-sync-indicator,.sss-app-header .theme-emoji-btn{width:34px!important;height:34px!important;min-width:34px!important;flex-basis:34px!important;}
+}
 @media(max-width:480px){.drive-first-connect{align-items:flex-start;flex-direction:column}.drive-first-connect .btn{width:100%}}
 
 </style>
