@@ -1637,6 +1637,33 @@ textarea{line-height:1.5!important;}
 }
 @media(max-width:480px){.drive-first-connect{align-items:flex-start;flex-direction:column}.drive-first-connect .btn{width:100%}}
 
+
+/* ============================================================
+   PDF FEEDBACK — theme-aware, restrained SSS motion
+============================================================ */
+#sssPdfFeedback{position:fixed;left:50%;bottom:max(22px,env(safe-area-inset-bottom));z-index:10020;width:min(390px,calc(100vw - 28px));padding:15px 17px;background:var(--bg-card);color:var(--text-primary);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:var(--radius);box-shadow:var(--elev-8);display:flex;align-items:center;gap:14px;opacity:0;pointer-events:none;transform:translate(-50%,14px) scale(.98);transition:opacity .22s ease,transform .22s cubic-bezier(.2,.8,.2,1);}
+#sssPdfFeedback.is-visible{opacity:1;transform:translate(-50%,0) scale(1);}
+#sssPdfFeedback[data-state="success"]{border-left-color:#2e7d32;}
+#sssPdfFeedback[data-state="error"]{border-left-color:var(--danger);}
+.sss-pdf-feedback-icon{width:46px;height:46px;flex:0 0 46px;border-radius:12px;background:var(--bg-secondary);display:grid;place-items:center;color:var(--accent);}
+.sss-pdf-feedback-icon svg{width:29px;height:29px;overflow:visible;}
+#sssPdfFeedback[data-state="success"] .sss-pdf-feedback-icon{color:#2e7d32;}
+#sssPdfFeedback[data-state="error"] .sss-pdf-feedback-icon{color:var(--danger);}
+.sss-pdf-feedback-copy{min-width:0;flex:1;}
+.sss-pdf-feedback-title{font:700 13px/1.35 Inter,Roboto,sans-serif;letter-spacing:.1px;}
+.sss-pdf-feedback-detail{font:500 11px/1.45 Inter,Roboto,sans-serif;color:var(--text-secondary);margin-top:3px;overflow-wrap:anywhere;}
+.sss-pdf-feedback-track{height:3px;margin-top:9px;background:var(--border-light);border-radius:9px;overflow:hidden;}
+.sss-pdf-feedback-track span{display:block;width:38%;height:100%;border-radius:9px;background:var(--accent);animation:sssPdfProgress 1.25s ease-in-out infinite;}
+#sssPdfFeedback[data-state="uploading"] .sss-pdf-feedback-track span{background:var(--md-green-l);}
+#sssPdfFeedback[data-state="success"] .sss-pdf-feedback-track,#sssPdfFeedback[data-state="error"] .sss-pdf-feedback-track{display:none;}
+.sss-pdf-sheet{transform-origin:50% 50%;animation:sssPdfSheet .9s ease-in-out infinite alternate;}
+.sss-pdf-check{stroke-dasharray:24;stroke-dashoffset:24;animation:sssPdfCheck .42s ease-out .08s forwards;}
+.sss-pdf-cloud{transform-origin:center;animation:sssPdfCloud 1.2s ease-in-out infinite;}
+@keyframes sssPdfProgress{0%{transform:translateX(-110%)}100%{transform:translateX(300%)}}
+@keyframes sssPdfSheet{from{transform:translateY(1px)}to{transform:translateY(-2px)}}
+@keyframes sssPdfCheck{to{stroke-dashoffset:0}}
+@keyframes sssPdfCloud{0%,100%{transform:translateY(1px)}50%{transform:translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){#sssPdfFeedback,.sss-pdf-sheet,.sss-pdf-check,.sss-pdf-cloud,.sss-pdf-feedback-track span{animation:none!important;transition:none!important}.sss-pdf-check{stroke-dashoffset:0}}
 </style>
 </head>
 <body>
@@ -2892,7 +2919,7 @@ async function downloadPDF(section,mode,outputMode='download'){
   });
   if(mode==='custom')data.sort((x,y)=>(x.date||'').localeCompare(y.date||'')||String(x.timestamp||'').localeCompare(String(y.timestamp||'')));
   if(!data.length){showToast('❌ No entries found for '+(subject==='all'?'all subjects':subject)+' in '+subtitleExtra+'.','error');return;}
-  showToast('⏳ Generating PDF...');
+  showPdfFeedback('generating', 'Preparing '+data.length+' entr'+(data.length===1?'y':'ies')+' for your revision report…');
   const dimMap={};
   try{
     await Promise.all(data.filter(e=>e.image).map(async e=>{
@@ -2903,6 +2930,7 @@ async function downloadPDF(section,mode,outputMode='download'){
     generateJsPDF(section,subject,subtitleExtra,mode,data,null,dimMap,outputMode);
   }catch(error){
     console.error('PDF generation failed:',error,error?.stack);
+    hidePdfFeedback();
     showToast('PDF generation failed: '+(error?.message||String(error)),'error');
   }
 }
@@ -3215,7 +3243,7 @@ function generateJsPDF(section,subject,subtitleExtra,mode,data,logo,dimMap,outpu
     uploadGeneratedPdfToDrive(section,subject,filename,blob);
   }else{
     doc.save('SSS_'+safePart(sectionName)+'_'+filename);
-    showToast('PDF downloaded successfully.');
+    showPdfFeedback('success', 'SSS_'+safePart(sectionName)+'_'+filename+' · Check your Downloads folder.');
   }
 }
 
@@ -3412,6 +3440,45 @@ function showToast(msg,type='success'){
   toast.textContent=msg;
   container.appendChild(toast);
   setTimeout(()=>toast.remove(),3000);
+}
+
+/* Dedicated PDF feedback; does not replace the app's general toast system. */
+let sssPdfFeedbackTimer=null;
+function showPdfFeedback(state,detail=''){
+  let panel=document.getElementById('sssPdfFeedback');
+  if(!panel){
+    panel=document.createElement('div');panel.id='sssPdfFeedback';panel.setAttribute('role','status');panel.setAttribute('aria-live','polite');
+    panel.innerHTML='<div class="sss-pdf-feedback-icon" aria-hidden="true"></div><div class="sss-pdf-feedback-copy"><div class="sss-pdf-feedback-title"></div><div class="sss-pdf-feedback-detail"></div><div class="sss-pdf-feedback-track"><span></span></div></div>';
+    document.body.appendChild(panel);
+  }
+  clearTimeout(sssPdfFeedbackTimer);
+  const icons={
+    generating:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path class="sss-pdf-sheet" d="M9 3.8h9l6 6V27H9z"/><path d="M18 4v6h6M13 15h7M13 19h9M13 23h6"/></svg>',
+    uploading:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g class="sss-pdf-cloud"><path d="M8 23.5h15.5a4.5 4.5 0 0 0 .3-9 7.5 7.5 0 0 0-14.4-1.2A5.2 5.2 0 0 0 8 23.5Z"/><path d="M16 22V13m-3.5 3.5L16 13l3.5 3.5"/></g></svg>',
+    success:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3.8h9l6 6V27H9zM18 4v6h6"/><path class="sss-pdf-check" d="m12 18 3 3 6-6"/></svg>',
+    error:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="16" cy="16" r="11"/><path d="M16 10v7m0 5h.01"/></svg>'
+  };
+  const copy={
+    generating:['Preparing your PDF','Building your revision report…'],
+    uploading:['Uploading to Google Drive','Your PDF is being saved securely…'],
+    success:['PDF download started','Your file should appear in Downloads.'],
+    uploaded:['PDF uploaded successfully','Your report is saved in Google Drive.'],
+    error:['PDF operation failed','Please try again.']
+  };
+  const key=state==='uploaded'?'uploaded':state;
+  panel.dataset.state=state==='uploaded'?'success':state;
+  panel.querySelector('.sss-pdf-feedback-icon').innerHTML=icons[state==='uploaded'?'success':state]||icons.error;
+  panel.querySelector('.sss-pdf-feedback-title').textContent=(copy[key]||copy.error)[0];
+  panel.querySelector('.sss-pdf-feedback-detail').textContent=detail||((copy[key]||copy.error)[1]);
+  panel.classList.add('is-visible');
+  if(state==='success'||state==='uploaded'||state==='error'){
+    sssPdfFeedbackTimer=setTimeout(()=>panel.classList.remove('is-visible'),4200);
+  }
+}
+function hidePdfFeedback(){
+  clearTimeout(sssPdfFeedbackTimer);
+  const panel=document.getElementById('sssPdfFeedback');
+  if(panel)panel.classList.remove('is-visible');
 }
 
 /* ============================================================
@@ -3739,6 +3806,7 @@ async function restoreGoogleDriveBackup(){
   }catch(error){setDriveStatus('Drive restore failed: '+error.message,'error');}
 }
 async function uploadGeneratedPdfToDrive(section,subject,filename,blob){
+  showPdfFeedback('uploading');
   try{
     if(!await ensureBrokerAccessToken())throw new Error('Connect Google Drive before uploading PDFs.');
     if(!navigator.onLine)throw new Error('You are offline. The PDF was not uploaded.');
@@ -3752,9 +3820,11 @@ async function uploadGeneratedPdfToDrive(section,subject,filename,blob){
     const subjectFolder=await findOrCreateDriveFolder(subjectName,sectionFolder);
     await uploadDriveFile(filename,subjectFolder,blob,'application/pdf');
     setDriveStatus('PDF uploaded: 20th Notebook / '+sectionName+' / '+subjectName+' / '+filename,'connected');
-    showToast('✅ PDF uploaded to Google Drive.');
+    showPdfFeedback('uploaded', filename+' is now in your Google Drive.');
+    showToast('PDF uploaded to Google Drive.');
   }catch(error){
     setDriveStatus('PDF upload failed: '+error.message,'error');
+    showPdfFeedback('error', error.message||'The PDF could not be uploaded.');
     showToast('PDF upload failed: '+error.message,'error');
   }
 }
